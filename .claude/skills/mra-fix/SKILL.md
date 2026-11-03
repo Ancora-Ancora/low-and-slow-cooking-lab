@@ -1,11 +1,11 @@
 ---
-name: mla-fix
-description: Use when an OpenSpec change in the low-and-slow orchestrator has open beads bugs, or the user reports a defect in it - phase 6 of the mla-flow workflow.
+name: mra-fix
+description: Use when an OpenSpec change in the low-and-slow orchestrator has open beads bugs, or the user reports a defect in it - phase 6 of the mra-flow workflow.
 disable-model-invocation: true
 argument-hint: <change-id> [bug description]
 ---
 
-# mla-fix — phase 6: fix bugs
+# mra-fix — phase 6: fix bugs
 
 Fix the change's open bugs one at a time, root cause first, test first.
 
@@ -20,7 +20,7 @@ Fix the change's open bugs one at a time, root cause first, test first.
    - Commit citing `<id>` and `<change-id>`; `bd close <id> --reason "<root cause + fix, commit sha>"`.
    - A new defect discovered on the way: file it with `--deps discovered-from:<id>`, do not fold it in.
 4. Repeat step 2 until no bug is ready.
-5. End with the next command: `/mla-verify <change-id>` (always re-verify after fixes).
+5. End with the next command: `/mra-verify <change-id>` (always re-verify after fixes).
 
 ## Choosing the diagnosis skill
 
@@ -39,4 +39,4 @@ Call the Skill tool with `mattpocock-skills:diagnosing-bugs` if **any** of these
 ## Rules
 
 - No fix without a reproducing test.
-- If a bug shows a spec or design is wrong, stop and tell the user: the artifacts change first (`/mla-update <change-id>`), then the code.
+- If a bug shows a spec or design is wrong, stop and tell the user: the artifacts change first (`/mra-update <change-id>`), then the code.

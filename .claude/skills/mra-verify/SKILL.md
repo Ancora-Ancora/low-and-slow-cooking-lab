@@ -1,11 +1,11 @@
 ---
-name: mla-verify
-description: Use when all beads tasks of an OpenSpec change in the low-and-slow orchestrator are closed and the work must be checked against its specs - phase 5 of the mla-flow workflow.
+name: mra-verify
+description: Use when all beads tasks of an OpenSpec change in the low-and-slow orchestrator are closed and the work must be checked against its specs - phase 5 of the mra-flow workflow.
 disable-model-invocation: true
 argument-hint: <change-id>
 ---
 
-# mla-verify — phase 5: verify against specs
+# mra-verify — phase 5: verify against specs
 
 Prove the change does what its specs say, in each touched repo and across the FE↔BE boundary. Every problem found becomes a beads bug; this phase fixes nothing.
 
@@ -23,7 +23,7 @@ Prove the change does what its specs say, in each touched repo and across the FE
      --deps discovered-from:<epic> -d "<evidence: command, output, file:line>"
    ```
 8. Record the outcome: `bd update <epic> --append-notes "verify <date>: PASS|FAIL, <n> bugs, <commands run>"`.
-9. End with a pass/fail table per check, then the next command: `/mla-fix <change-id>` if bugs are open, else `/mla-archive <change-id>`.
+9. End with a pass/fail table per check, then the next command: `/mra-fix <change-id>` if bugs are open, else `/mra-archive <change-id>`.
 
 ## Rules
 

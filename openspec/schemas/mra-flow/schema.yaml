@@ -1,4 +1,4 @@
-name: mla-flow
+name: mra-flow
 version: 1
 description: Orchestrator workflow - grill (ADRs + glossary) → proposal → specs → design → tasks; implementation runs outside OpenSpec (beads + superpowers)
 artifacts:

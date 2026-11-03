@@ -1,11 +1,11 @@
 ---
-name: mla-track
-description: Use when an OpenSpec change in the low-and-slow orchestrator has validated artifacts and its tasks must be tracked in beads - phase 3 of the mla-flow workflow.
+name: mra-track
+description: Use when an OpenSpec change in the low-and-slow orchestrator has validated artifacts and its tasks must be tracked in beads - phase 3 of the mra-flow workflow.
 disable-model-invocation: true
 argument-hint: <change-id>
 ---
 
-# mla-track — phase 3: tasks.md → beads
+# mra-track — phase 3: tasks.md → beads
 
 Turn `openspec/changes/<change-id>/tasks.md` into a beads epic with one child issue per task. Conventions: `docs/agents/issue-tracker.md`.
 
@@ -27,7 +27,7 @@ Turn `openspec/changes/<change-id>/tasks.md` into a beads epic with one child is
 5. For each `Depends on: A.B` under task `X.Y`: `bd dep add <id of X.Y> <id of A.B>`.
 6. Verify: `bd dep cycles` reports none; `bd ready --parent <epic>` shows only tasks without dependencies; the child count equals the checkbox count in `tasks.md`.
 7. Record the mapping on the epic: `bd update <epic> --append-notes "tasks.md map: 1.1=<id>, 1.2=<id>, ..."`.
-8. End with `bd show <epic>` output summary and the next command: `/mla-build <change-id>`.
+8. End with `bd show <epic>` output summary and the next command: `/mra-build <change-id>`.
 
 ## Rules
 

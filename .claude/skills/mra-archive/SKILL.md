@@ -1,11 +1,11 @@
 ---
-name: mla-archive
-description: Use when an OpenSpec change in the low-and-slow orchestrator has passed /mla-verify with no open bugs and must be integrated and archived - phase 7 of the mla-flow workflow.
+name: mra-archive
+description: Use when an OpenSpec change in the low-and-slow orchestrator has passed /mra-verify with no open bugs and must be integrated and archived - phase 7 of the mra-flow workflow.
 disable-model-invocation: true
 argument-hint: <change-id>
 ---
 
-# mla-archive — phase 7: integrate and archive
+# mra-archive — phase 7: integrate and archive
 
 Integrate each repo's branch, then archive the OpenSpec change and close the beads epic.
 

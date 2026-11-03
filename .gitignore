@@ -9,8 +9,8 @@ low-and-slow-cooking-lab-be/
 .beads/proxieddb/
 *.gate.lock*
 
-# mla-flow worktrees for fe/be changes
+# mra-flow worktrees for fe/be changes
 .worktrees/
 
-# mla-handoff documents (local, per session)
+# handoff documents (local, per session)
 handoff/

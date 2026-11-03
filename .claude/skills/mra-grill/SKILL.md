@@ -1,11 +1,11 @@
 ---
-name: mla-grill
-description: Use when starting a new feature or decision in the low-and-slow orchestrator, before any OpenSpec change exists - phase 1 of the mla-flow workflow.
+name: mra-grill
+description: Use when starting a new feature or decision in the low-and-slow orchestrator, before any OpenSpec change exists - phase 1 of the mra-flow workflow.
 disable-model-invocation: true
 argument-hint: <topic or idea to grill>
 ---
 
-# mla-grill — phase 1: grill and record decisions
+# mra-grill — phase 1: grill and record decisions
 
 Stress-test the idea in `$ARGUMENTS` and record its outcomes as domain docs, before any spec is written.
 
@@ -18,7 +18,7 @@ Stress-test the idea in `$ARGUMENTS` and record its outcomes as domain docs, bef
    - ADRs created or changed, glossary terms added
    - Open points that still need an answer
    - A proposed kebab-case change id (e.g. `add-cook-session-log`)
-   - The next command: `/mla-propose <change-id>`
+   - The next command: `/mra-propose <change-id>`
 
 ## Rules
 
