@@ -75,3 +75,17 @@ _Add a brief overview of your project architecture_
 ## Conventions & Patterns
 
 _Add your project-specific conventions here_
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in beads (`bd`), in this orchestrator repo's database, and cover both `-fe` and `-be`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), applied as beads labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` + `docs/adr/` at the orchestrator root, shared by fe and be. See `docs/agents/domain.md`.
