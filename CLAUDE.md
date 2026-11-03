@@ -77,7 +77,7 @@ Build, test and stack conventions live in each code repo's own `CLAUDE.md`.
 
 ## Workflow
 
-Every feature goes through the `mla-flow` workflow. Start each phase with its command:
+Every feature goes through the `mla-flow` workflow (diagram: `docs/mla-flow.md`; keep it in sync when an `mla-*` skill changes). Start each phase with its command:
 
 | Phase | Command | Output |
 |---|---|---|
