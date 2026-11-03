@@ -2,7 +2,7 @@
 
 This file provides instructions and context for AI coding agents working on this project.
 
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:1105d646 -->
+<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:46cd31e7 -->
 ## Beads Issue Tracker
 
 This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
@@ -46,6 +46,7 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
    # Team-maintainer opt-in only, unless current instructions forbid it:
    git pull --rebase
+   bd dolt push
    git push
    git status
    ```
@@ -58,23 +59,55 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 <!-- END BEADS INTEGRATION -->
 
 
-## Build & Test
-
-_Add your build and test commands here_
-
-```bash
-# Example:
-# npm install
-# npm test
-```
-
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+This repo is an **orchestrator**. It holds no application code.
 
-## Conventions & Patterns
+| Path | Holds | Git |
+|---|---|---|
+| `openspec/` | specs, changes, the `mla-flow` schema | this repo |
+| `docs/adr/`, `GLOSSARY.md` | architecture decisions and domain language, shared by fe and be | this repo |
+| `.beads/` | the beads issue database for both code repos | this repo |
+| `.claude/skills/mla-*` | the workflow skills | this repo |
+| `low-and-slow-cooking-lab-be/` | backend code | separate repo, git-ignored here |
+| `low-and-slow-cooking-lab-fe/` | frontend code | separate repo, git-ignored here |
+| `.worktrees/<change-id>/{be,fe}` | per-change worktrees of the code repos, branch `change/<change-id>` | git-ignored here |
 
-_Add your project-specific conventions here_
+Build, test and stack conventions live in each code repo's own `CLAUDE.md`.
+
+## Workflow
+
+Every feature goes through the `mla-flow` workflow. Start each phase with its command:
+
+| Phase | Command | Output |
+|---|---|---|
+| (optional) explore | `/mla-explore [idea]` | understanding only, nothing written |
+| 1. grill | `/mla-grill <topic>` | `GLOSSARY.md` terms, ADRs in `docs/adr/` |
+| 2. propose | `/mla-propose <change-id>` | OpenSpec change: proposal, specs, design, tasks |
+| 3. track | `/mla-track <change-id>` | beads epic + one issue per task |
+| 4. build | `/mla-build <change-id>` | code in the worktrees, one commit per issue |
+| 5. verify | `/mla-verify <change-id>` | pass/fail report, findings filed as beads bugs |
+| 6. fix | `/mla-fix <change-id> [bug]` | bugs fixed test-first; then back to verify |
+| 7. archive | `/mla-archive <change-id>` | branches integrated, change archived, epic closed |
+| any time | `/mla-update <change-id>` | revised artifacts, beads reconciled |
+| rare | `/mla-sync <change-id>` | delta specs merged into main specs before archive |
+
+Rules:
+
+- Never implement through `/opsx:apply` or the `openspec-apply-change` skill: implementation is `/mla-build`.
+- Write code only in `.worktrees/<change-id>/{be,fe}`, never in this repo and never on the code repos' main branch.
+- Every file, code comment, beads issue and commit message is written in English. Converse with the user in their language.
+- The other `/opsx:*` and `/mattpocock-skills:*` commands stay available for one-off use; the `mla-*` commands are the default path.
+
+### How this overrides the beads defaults
+
+The beads context injected by `bd prime` is subordinate to this section:
+
+- **Task tracking:** beads is the source of truth for task status across sessions. Session todo lists (used by superpowers skills such as `subagent-driven-development`) are allowed as in-session scratch; their state is mirrored into beads (`--claim`, `bd close`) as each task progresses.
+- **When issues are created:** only in `/mla-track`, `/mla-build`, `/mla-verify`, `/mla-fix` and `/mla-update`. Exploring, grilling and proposing create no issues.
+- **Creating issues:** sequentially, from the skill doing the work; no parallel subagents for issue creation.
+- **Commit authority:** invoking `/mla-build` or `/mla-fix` authorizes commits on the `change/<change-id>` branches inside `.worktrees/`. Push, merge and PRs happen only in `/mla-archive`, with the user choosing the option per repo. Commits in this orchestrator repo always need the user's confirmation.
+- **Memory:** project knowledge (facts about this codebase, its tools and pitfalls) goes to `bd remember "<insight>" --key <slug>`, so it lives with the repo. The user's personal preferences stay in Claude Code's own memory. Do not create `MEMORY.md` files in the repo.
 
 ## Agent skills
 

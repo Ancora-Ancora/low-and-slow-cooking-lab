@@ -1,5 +1,7 @@
 # Agent Instructions
 
+> **Workflow and project rules live in [`CLAUDE.md`](CLAUDE.md)** (sections *Architecture Overview*, *Workflow* and *Agent skills*). They apply to every agent and override the beads defaults below.
+
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 > **Architecture in one line:** Issues live in a local Dolt database

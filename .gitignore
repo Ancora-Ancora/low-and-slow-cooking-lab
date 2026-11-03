@@ -8,3 +8,6 @@ low-and-slow-cooking-lab-be/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# mla-flow worktrees for fe/be changes
+.worktrees/
