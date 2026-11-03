@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "low_and_slow_cooking_lab",
+  "project_id": "f3c57cd0-5a0b-4c74-81eb-9d6e113de04d"
+}
