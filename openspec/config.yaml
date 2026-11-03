@@ -1,7 +1,11 @@
-schema: spec-driven
+schema: mla-flow
 
 context: |
   Write all artifacts in English
+  This repo is an orchestrator. Code lives in two separate git repos, cloned
+  as subfolders and git-ignored here: low-and-slow-cooking-lab-fe (frontend)
+  and low-and-slow-cooking-lab-be (backend). This repo holds only specs,
+  ADRs (docs/adr/), the glossary (GLOSSARY.md), beads issues and agent skills.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
