@@ -15,7 +15,7 @@ Prove the change does what its specs say, in each touched repo and across the FE
 2. **Per repo worktree** (`.worktrees/<change-id>/be`, `/fe`): run the full test suite, linter and build; record the exact commands and results.
 3. **Spec coverage.** For every `#### Scenario:` in `openspec/changes/<change-id>/specs/`, find the test that proves it (via `tasks.md` `Covers:` lines, then the code). A scenario with no passing test is a finding.
 4. **Contract.** When both repos are touched, check both sides against `design.md` `## FE↔BE Contract` (paths, payloads, status codes, error shapes), and run the integration task's end-to-end check.
-5. **Code review.** Per worktree, call the Skill tool with `mattpocock-skills:code-review`, fixed point = the branch base (`git merge-base change/<change-id> main`), spec = the change's `proposal.md`, `specs/`, `design.md`.
+5. **Code review.** Per worktree, call the Skill tool with `mattpocock-skills:code-review`, fixed point = the branch base (`git -C <repo> merge-base change/<change-id> "$(git -C <repo> branch --show-current)"`, where `<repo>` is the code repo's main clone, which stays on its default branch), spec = the change's `proposal.md`, `specs/`, `design.md`.
 6. `openspec validate <change-id> --strict`.
 7. **File findings.** For each real finding (after applying `superpowers:receiving-code-review` judgement):
    ```bash
