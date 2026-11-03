@@ -11,3 +11,6 @@ low-and-slow-cooking-lab-be/
 
 # mla-flow worktrees for fe/be changes
 .worktrees/
+
+# mla-handoff documents (local, per session)
+handoff/

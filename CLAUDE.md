@@ -91,6 +91,7 @@ Every feature goes through the `mla-flow` workflow. Start each phase with its co
 | 7. archive | `/mla-archive <change-id>` | branches integrated, change archived, epic closed |
 | any time | `/mla-update <change-id>` | revised artifacts, beads reconciled |
 | rare | `/mla-sync <change-id>` | delta specs merged into main specs before archive |
+| end of session | `/mattpocock-skills:handoff [next focus]` | `handoff/ho-<datetime>.md` (`read: false`), auto-loaded once by the next session (see *Handoff* below) |
 
 Rules:
 
@@ -98,6 +99,16 @@ Rules:
 - Write code only in `.worktrees/<change-id>/{be,fe}`, never in this repo and never on the code repos' main branch.
 - Every file, code comment, beads issue and commit message is written in English. Converse with the user in their language.
 - The other `/opsx:*` and `/mattpocock-skills:*` commands stay available for one-off use; the `mla-*` commands are the default path.
+
+### Handoff
+
+These rules override the `handoff` skill's own instructions on where and how to save:
+
+- Save to `handoff/ho-<YYYYMMDD-HHMMSS>.md` in this repo (create `handoff/` if missing), not to `$TMPDIR` or `/tmp`. Get the name from `date +%Y%m%d-%H%M%S`.
+- The file MUST start with this frontmatter, exactly: `---`, `read: false`, `created: <date -Iseconds>`, `---`.
+- Write it in English. In **State**, for an in-flight change, give the change id, its phase, the epic id with its `bd epic status` summary, and each worktree's branch and uncommitted changes. Make **Next steps** start with the exact next command (e.g. `/mla-verify <change-id>`).
+- `handoff/` is git-ignored: never commit it. Never edit an older handoff, and never set `read: true` yourself.
+- The SessionStart hook `.claude/hooks/load-handoff.py` (on startup, `/clear` and compaction) injects the newest handoff only if it is `read: false`, then marks it `read: true`. Older handoffs are never loaded.
 
 ### How this overrides the beads defaults
 
