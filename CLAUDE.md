@@ -91,13 +91,14 @@ Every feature goes through the `mra-flow` workflow (diagram: `docs/mra-flow.md`;
 | 7. archive | `/mra-archive <change-id>` | branches integrated, change archived, epic closed |
 | any time | `/mra-update <change-id>` | revised artifacts, beads reconciled |
 | rare | `/mra-sync <change-id>` | delta specs merged into main specs before archive |
+| rare | `/mra-hotfix <bd-id \| bug>` | bug in an archived feature fixed test-first, verified and integrated |
 | end of session | `/mattpocock-skills:handoff [next focus]` | `handoff/ho-<datetime>.md` (`read: false`), auto-loaded once by the next session (see *Handoff* below) |
 
 Rules:
 
 - Never implement through `/opsx:apply` or the `openspec-apply-change` skill: implementation is `/mra-build`.
-- An `mra-*` command whose argument is not a kebab-case change id (e.g. a question) gets an answer in the context of the current phase; the phase is not restarted.
-- Write code only in `.worktrees/<change-id>/{be,fe}`, never in this repo and never on the code repos' main branch.
+- An `mra-*` command whose argument is a question instead of what its argument hint asks for gets an answer in the context of the current phase; the phase is not restarted.
+- Write code only in `.worktrees/<change-id>/{be,fe}` (or `.worktrees/hotfix-<bd-id>/{be,fe}` for `/mra-hotfix`), never in this repo and never on the code repos' main branch.
 - Every file, code comment, beads issue and commit message is written in English. Converse with the user in their language.
 - The other `/opsx:*` and `/mattpocock-skills:*` commands stay available for one-off use; the `mra-*` commands are the default path.
 
@@ -116,9 +117,9 @@ These rules override the `handoff` skill's own instructions on where and how to 
 The beads context injected by `bd prime` is subordinate to this section:
 
 - **Task tracking:** beads is the source of truth for task status across sessions. Session todo lists (used by superpowers skills such as `subagent-driven-development`) are allowed as in-session scratch; their state is mirrored into beads (`--claim`, `bd close`) as each task progresses.
-- **When issues are created:** only in `/mra-track`, `/mra-build`, `/mra-verify`, `/mra-fix` and `/mra-update`. Exploring, grilling and proposing create no issues.
+- **When issues are created:** only in `/mra-track`, `/mra-build`, `/mra-verify`, `/mra-fix`, `/mra-hotfix` and `/mra-update`. Exploring, grilling and proposing create no issues.
 - **Creating issues:** sequentially, from the skill doing the work; no parallel subagents for issue creation.
-- **Commit authority:** invoking `/mra-build` or `/mra-fix` authorizes commits on the `change/<change-id>` branches inside `.worktrees/`. Push, merge and PRs happen only in `/mra-archive`, with the user choosing the option per repo. Commits in this orchestrator repo always need the user's confirmation.
+- **Commit authority:** invoking `/mra-build` or `/mra-fix` authorizes commits on the `change/<change-id>` branches inside `.worktrees/`. Invoking `/mra-hotfix` authorizes commits on its `hotfix/<bd-id>` branches. Push, merge and PRs happen only in `/mra-archive` and at the end of `/mra-hotfix`, with the user choosing the option per repo. Commits in this orchestrator repo always need the user's confirmation.
 - **Memory:** project knowledge (facts about this codebase, its tools and pitfalls) goes to `bd remember "<insight>" --key <slug>`, so it lives with the repo. The user's personal preferences stay in Claude Code's own memory. Do not create `MEMORY.md` files in the repo.
 
 ## Agent skills

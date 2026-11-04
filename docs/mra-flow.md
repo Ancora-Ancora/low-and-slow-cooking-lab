@@ -22,6 +22,7 @@ flowchart LR
     archive["/mra-archive<br/>7 · archive"]:::phase
     update["/mra-update<br/>any time"]:::phase
     sync["/mra-sync<br/>rare"]:::phase
+    hotfix["/mra-hotfix<br/>rare · archived feature"]:::phase
     apply["/opsx:apply<br/>✖ blocked"]:::blocked
 
     explore -. decisions to make .-> grill
@@ -33,6 +34,7 @@ flowchart LR
     update -. revise artifacts .-> propose
     update -. reconcile beads .-> track
     sync -. specs before archive .-> archive
+    hotfix -. spec gap: escalate .-> grill
     apply -. use instead .-> build
 ```
 
@@ -136,6 +138,7 @@ flowchart TB
 ```mermaid
 flowchart LR
     classDef phase fill:#a5d8ff,stroke:#1e1e1e,color:#1e1e1e
+    classDef sp fill:#b2f2bb,stroke:#1e1e1e,color:#1e1e1e
     classDef mp fill:#ffec99,stroke:#1e1e1e,color:#1e1e1e
     classDef os fill:#d0bfff,stroke:#1e1e1e,color:#1e1e1e
     classDef bd fill:#ffc9c9,stroke:#1e1e1e,color:#1e1e1e
@@ -144,6 +147,12 @@ flowchart LR
     up --> up2["openspec-update-change"]:::os
     up --> up3["reconcile beads<br/>/mra-track steps · bd dep"]:::bd
     sy["/mra-sync"]:::phase --> sy1["openspec-sync-specs"]:::os
+    hf["/mra-hotfix"]:::phase --> hf1["bd create -t bug<br/>hotfix · spec:#lt;capability#gt;"]:::bd
+    hf1 --> hf2["superpowers:using-git-worktrees<br/>.worktrees/hotfix-#lt;bd-id#gt;"]:::sp
+    hf2 --> hf3["diagnosis skill as in /mra-fix<br/>+ superpowers:test-driven-development"]:::sp
+    hf3 --> hf4["superpowers:verification-before-completion"]:::sp
+    hf4 --> hf5["superpowers:finishing-a-development-branch"]:::sp
+    hf5 --> hf6["bd close · note on active change epics"]:::bd
 ```
 
 ## 3. Session continuity

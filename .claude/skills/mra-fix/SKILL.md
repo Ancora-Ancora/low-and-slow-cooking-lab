@@ -24,6 +24,8 @@ Fix the change's open bugs one at a time, root cause first, test first.
 
 ## Choosing the diagnosis skill
 
+Shared with `/mra-hotfix`, which points here by this heading: keep its name.
+
 Call the Skill tool with `mattpocock-skills:diagnosing-bugs` if **any** of these is true; otherwise call it with `superpowers:systematic-debugging`:
 
 | Condition | Why diagnosing-bugs |
