@@ -96,6 +96,7 @@ Every feature goes through the `mra-flow` workflow (diagram: `docs/mra-flow.md`;
 Rules:
 
 - Never implement through `/opsx:apply` or the `openspec-apply-change` skill: implementation is `/mra-build`.
+- An `mra-*` command whose argument is not a kebab-case change id (e.g. a question) gets an answer in the context of the current phase; the phase is not restarted.
 - Write code only in `.worktrees/<change-id>/{be,fe}`, never in this repo and never on the code repos' main branch.
 - Every file, code comment, beads issue and commit message is written in English. Converse with the user in their language.
 - The other `/opsx:*` and `/mattpocock-skills:*` commands stay available for one-off use; the `mra-*` commands are the default path.

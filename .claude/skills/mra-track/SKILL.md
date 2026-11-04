@@ -18,10 +18,10 @@ Turn `openspec/changes/<change-id>/tasks.md` into a beads epic with one child is
    bd create "<change-id>: <proposal title>" -t epic -l openspec:<change-id> \
      --spec-id openspec/changes/<change-id> -d "<proposal Why, 1-3 lines>" --silent
    ```
-4. For each checkbox task `X.Y [be|fe] <text>`, create a child (labels `openspec:*` are inherited):
+4. For each checkbox task `X.Y [be|fe] <text>`, create a child (labels `openspec:*` are inherited). The title is short: `X.Y <summary>`, where the summary is the part of `<text>` before `; verify` (or its first clause), at most ~80 chars. The full text goes in the description:
    ```bash
-   bd create "X.Y <text>" -t task --parent <epic> -l repo:<be|fe> \
-     -d "<text>" --acceptance "<verification stated in the task; Covers: lines>" --silent
+   bd create "X.Y <summary>" -t task --parent <epic> -l repo:<be|fe> \
+     -d "<full text>" --acceptance "<verification stated in the task; Covers: lines>" --silent
    ```
    Keep a map `X.Y → issue id`.
 5. For each `Depends on: A.B` under task `X.Y`: `bd dep add <id of X.Y> <id of A.B>`.

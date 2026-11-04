@@ -17,7 +17,7 @@ Integrate each repo's branch, then archive the OpenSpec change and close the bea
 2. **Integrate each repo.** For each worktree in `.worktrees/<change-id>/`, call the Skill tool with `superpowers:finishing-a-development-branch` and let the user choose (merge locally, push + PR, keep). Integrate `be` before `fe`. Record each outcome (merge sha or PR url).
 3. **Tick tasks.** In `openspec/changes/<change-id>/tasks.md`, tick each checkbox whose beads issue is closed (map in the epic notes). All must be ticked; stop if one is not.
 4. **Archive.** Call the Skill tool with `openspec-archive-change` for `<change-id>` (syncs delta specs into `openspec/specs/`).
-5. **ADRs.** For each ADR the change cited or created, set its Status (`accepted`, or `superseded by ADR-NNNN`) if it changed.
+5. **ADRs.** For each ADR the change cited or created, set the `status:` field in its frontmatter (add the frontmatter if missing): `accepted` for an ADR this change created or confirmed, `superseded by ADR-NNNN` for one it replaced. Leave other ADRs untouched.
 6. **Close the epic:** `bd close <epic> --reason "archived; be: <sha/PR>, fe: <sha/PR>"`.
 7. **Orchestrator commit.** Show `git status` and the proposed message, e.g. `Archive <change-id> (be <sha/PR>, fe <sha/PR>)`, and commit after the user confirms.
 

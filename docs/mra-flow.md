@@ -2,7 +2,7 @@
 
 The workflow of this orchestrator: which command to run in which phase, which skills each command calls, and what it leaves behind. Source of truth for the rules: `CLAUDE.md` (section *Workflow*) and `.claude/skills/mra-*`.
 
-Colours: blue = `mra-*` command · green = superpowers · yellow = mattpocock-skills · purple = OpenSpec · red = beads (`bd`) · orange = hook · white dashed = artifact.
+Colours: blue = `mra-*` command · green = superpowers · yellow = mattpocock-skills · purple = OpenSpec · red = beads (`bd`) · orange = hook · white dashed = artifact · white solid = plain step.
 
 ## 1. Phases
 
@@ -58,7 +58,7 @@ flowchart TB
         direction TB
         gr["/mra-grill"]:::phase --> gr1["mattpocock-skills:grilling"]:::mp
         gr --> gr2["mattpocock-skills:domain-modeling"]:::mp
-        gr1 & gr2 --> grA["GLOSSARY.md<br/>docs/adr/NNNN-*.md"]:::art
+        gr1 & gr2 --> grA["GLOSSARY.md<br/>docs/adr/NNNN-*.md<br/>carried decisions → /mra-propose"]:::art
     end
     subgraph PR["/mra-propose"]
         direction TB
@@ -88,21 +88,27 @@ flowchart TB
     classDef bd fill:#ffc9c9,stroke:#1e1e1e,color:#1e1e1e
     classDef art fill:#f8f9fa,stroke:#495057,stroke-dasharray:4 4,color:#1e1e1e
     classDef sub fill:#ebfbee,stroke:#2f9e44,stroke-dasharray:4 4,color:#1e1e1e
+    classDef step fill:#ffffff,stroke:#1e1e1e,color:#1e1e1e
 
     subgraph BU["/mra-build"]
         direction TB
-        bu["/mra-build"]:::phase --> bu1["superpowers:using-git-worktrees"]:::sp
+        bu["/mra-build"]:::phase --> bu0["toolchain preflight"]:::step
+        bu0 --> bu1["superpowers:using-git-worktrees"]:::sp
         bu1 --> bu2["superpowers:writing-plans"]:::sp
         bu2 --> bu3["superpowers:subagent-driven-development"]:::sp
         bu3 --> bu4["implementer subagent<br/>+ superpowers:test-driven-development"]:::sub
         bu4 --> bu5["reviewer subagent"]:::sub
         bu3 -. per task .-> bu6["bd claim · bd close"]:::bd
-        bu5 --> buA[".worktrees/#lt;id#gt;/{be,fe} · branch change/#lt;id#gt;<br/>plan.md · 1 commit per issue"]:::art
+        bu3 -. spec gap .-> bu7["/mra-update"]:::phase
+        bu5 --> bu8["final review per repo<br/>findings: bd create bug (epic) · needs-triage (outside)"]:::bd
+        bu8 --> bu9["SDD rulings → epic notes"]:::bd
+        bu9 --> buA[".worktrees/#lt;id#gt;/{be,fe} · branch change/#lt;id#gt;<br/>plan.md (archived with the change) · 1 commit per issue"]:::art
     end
     subgraph VE["/mra-verify"]
         direction TB
         ve["/mra-verify"]:::phase --> ve1["superpowers:verification-before-completion"]:::sp
-        ve1 --> ve2["mattpocock-skills:code-review<br/>per repo"]:::mp
+        ve1 --> ve6["contract on live servers<br/>+ page in Playwright Chromium"]:::step
+        ve6 --> ve2["mattpocock-skills:code-review<br/>per repo, lockfiles excluded"]:::mp
         ve2 --> ve3["superpowers:receiving-code-review"]:::sp
         ve3 --> ve4["openspec validate --strict"]:::os
         ve4 --> ve5["bd create -t bug"]:::bd
