@@ -1,0 +1,14 @@
+# mra-flow repo registry: one [repos.<key>] table per code repo of this orchestrator.
+# Add repos with: .mra-flow/bin/mra-repo add <key> <remote> --description "..." [--depends-on <key> ...]
+
+[repos.be]
+path = "low-and-slow-cooking-lab-be"
+remote = "https://github.com/Ancora-Ancora/low-and-slow-cooking-lab-be.git"
+description = "Backend: Python/FastAPI, owns the HTTP API (ADR-0001)"
+depends_on = []
+
+[repos.fe]
+path = "low-and-slow-cooking-lab-fe"
+remote = "https://github.com/Ancora-Ancora/low-and-slow-cooking-lab-fe.git"
+description = "Frontend: React/Vite SPA, consumes the be API (ADR-0002)"
+depends_on = ["be"]
