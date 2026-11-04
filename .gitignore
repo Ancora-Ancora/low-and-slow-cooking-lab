@@ -8,6 +8,8 @@ low-and-slow-cooking-lab-be/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+# passive JSONL export; issues live in Dolt, synced via refs/dolt/data
+.beads/issues.jsonl
 
 # mra-flow worktrees for fe/be changes
 .worktrees/
