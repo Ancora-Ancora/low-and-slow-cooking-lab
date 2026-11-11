@@ -14,7 +14,7 @@
   "updateRemoteUserUID": true,
 
   // Same absolute path as on the host: git worktrees in .worktrees/ store
-  // absolute paths, and the host Docker daemon resolves compose.yaml's bind
+  // absolute paths, and the host Docker daemon resolves docker-compose.yaml's bind
   // mounts (infra/postgres/init) against host paths.
   "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
   "workspaceFolder": "${localWorkspaceFolder}",
@@ -34,7 +34,10 @@
     // ~/.local/share/pnpm/store, so host and container use the same installs
     // instead of rebuilding them on every switch.
     "source=${localEnv:HOME}/.local/share/uv,target=${localEnv:HOME}/.local/share/uv,type=bind",
-    "source=${localEnv:HOME}/.local/share/pnpm,target=${localEnv:HOME}/.local/share/pnpm,type=bind"
+    "source=${localEnv:HOME}/.local/share/pnpm,target=${localEnv:HOME}/.local/share/pnpm,type=bind",
+    // The mra-flow package clone, at the host path, so package changes
+    // (skills, user layer) and 'install.sh' runs can be done from here.
+    "source=${localEnv:HOME}/source/repos/mra-flow,target=${localEnv:HOME}/source/repos/mra-flow,type=bind"
   ],
   "containerEnv": {
     // The workspace and the store are different mounts, so pnpm would pick a
@@ -42,10 +45,10 @@
     "npm_config_store_dir": "${localEnv:HOME}/.local/share/pnpm/store"
   },
   // Bind mount sources must exist on the host.
-  "initializeCommand": "mkdir -p \"$HOME/.claude\" \"$HOME/.config/gh\" \"$HOME/.local/share/uv\" \"$HOME/.local/share/pnpm\"",
+  "initializeCommand": "mkdir -p \"$HOME/.claude\" \"$HOME/.config/gh\" \"$HOME/.local/share/uv\" \"$HOME/.local/share/pnpm\" \"$HOME/source/repos/mra-flow\"",
 
   "features": {
-    // Docker CLI + compose against the host daemon, for the orchestrator's compose.yaml.
+    // Docker CLI + compose against the host daemon, for the orchestrator's docker-compose.yaml.
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
       "moby": false
     },

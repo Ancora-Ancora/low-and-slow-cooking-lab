@@ -1,0 +1,50 @@
+# Development infrastructure only (docs/solution-design.md, section 8).
+# be and fe run as local processes from any checkout or worktree.
+# Services: postgres (127.0.0.1:5432) and pgadmin (http://localhost:5050).
+name: low-and-slow
+
+services:
+  postgres:
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: low_and_slow
+      POSTGRES_PASSWORD: low_and_slow
+      POSTGRES_DB: low-and-slow-cooking-lab-dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U low_and_slow -d low-and-slow-cooking-lab-dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Web admin UI for the dev database: http://localhost:5050, no login
+  # (desktop mode). The server is pre-registered from infra/pgadmin/.
+  pgadmin:
+    image: dpage/pgadmin4:9.18.0
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    # libpq ignores a pgpass file readable by others, so copy it in with mode 600.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - install -m 600 /pgadmin-init/pgpass /var/lib/pgadmin/pgpass && exec /entrypoint.sh
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./infra/pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - ./infra/pgadmin/pgpass:/pgadmin-init/pgpass:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  pgadmin-data:

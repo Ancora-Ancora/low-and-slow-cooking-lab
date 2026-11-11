@@ -20,6 +20,8 @@ A single kind of user works through the browser. The system has no external inte
 
 ## 3. Container view
 
+The whole stack, top to bottom, in one picture: [solution-design-stack.md](solution-design-stack.md).
+
 | Container | Repo | Tech | Role |
 |---|---|---|---|
 | `fe` | `low-and-slow-cooking-lab-fe` | TypeScript, React, Vite (ADR-0002) | Single-page app; static files in production, no server code |
@@ -33,7 +35,7 @@ A single kind of user works through the browser. The system has no external inte
 flowchart LR
     browser[Browser] --> vite["Vite dev server<br/>(pnpm dev)"]
     vite -->|"proxy /api, no rewrite"| be["be: uvicorn --reload<br/>(uv run)"]
-    be -->|psycopg| pg[("postgres<br/>orchestrator compose.yaml")]
+    be -->|psycopg| pg[("postgres<br/>orchestrator docker-compose.yaml")]
 ```
 
 ### Production (constraints only; see section 9)
@@ -183,13 +185,14 @@ On failure the service raises a domain exception, the handler answers with Probl
 
 ### Infrastructure
 
-- The orchestrator repo holds a `compose.yaml` that starts infrastructure only: `postgres` (pinned version, named volume). This is development infrastructure, not application code, so it is the one exception to "the orchestrator holds no application code".
+- The orchestrator repo holds a `docker-compose.yaml` that starts infrastructure only: `postgres` (pinned version, named volume) and `pgadmin` (web admin UI on `localhost:5050`, server pre-registered). This is development infrastructure, not application code, so it is the one exception to "the orchestrator holds no application code".
 - `be` and `fe` run as local processes, from the main checkout or from any `.worktrees/<change-id>/<key>`: `uv run uvicorn ... --reload` and `pnpm dev`. The compose file does not know which checkout is running.
 - The backend reads `DATABASE_URL` from its `.env`; `uv run alembic upgrade head` prepares the database.
+- `scripts/dev.sh [<change-id>]` starts postgres, `be` and `fe` of one checkout in one go. `.devcontainer/` packages the whole toolchain (workflow tools, both stacks, Playwright); see the README.
 
 ### Backend tests
 
-- Persistence tests run against real PostgreSQL: a dedicated `low_and_slow_test` database in the same compose container.
+- Persistence tests run against real PostgreSQL: a dedicated `low-and-slow-cooking-lab-test` database in the same compose container.
 - A session-scoped fixture runs `alembic upgrade head` once, so the migrations are tested too.
 - Each test runs inside a transaction that is rolled back at the end; `app.dependency_overrides` replaces `get_session` with the test session.
 - Service unit tests that do not need the database run without it.
