@@ -1,6 +1,6 @@
 # Solution design: stack diagram
 
-A top-to-bottom view of the whole stack described in [solution-design.md](solution-design.md), from the browser down to the database. Solid boxes exist in the code today (the `scaffold-health-check` change); dashed boxes are target architecture, coming with later changes (starting with `add-persistence-foundation`).
+A top-to-bottom view of the whole stack described in [solution-design.md](solution-design.md), from the browser down to the database. Solid boxes exist in the code today (after the `scaffold-health-check` and `add-persistence-foundation` changes); dashed boxes are target architecture, coming with the first domain feature and the production deployment.
 
 A rendered copy is in [solution-design-stack.svg](solution-design-stack.svg); regenerate it after editing the diagram (for example with `npx @mermaid-js/mermaid-cli -i solution-design-stack.md`).
 
@@ -35,7 +35,7 @@ flowchart TB
         be_router["&lt;feature&gt;/router.py: HTTP only<br/>&lt;feature&gt;/schemas.py: Pydantic models"]
         be_service["&lt;feature&gt;/service.py<br/>application logic"]
         be_models["&lt;feature&gt;/models.py (+ repository.py)<br/>SQLAlchemy ORM models"]
-        be_db["core/db.py<br/>engine · get_session: one Session per request"]
+        be_db["core/db.py: engine · get_session, one Session per request<br/>core/models.py: Base · models.py: registry for Alembic"]
         be_stack ~~~ be_main --> be_core --> be_router --> be_service --> be_models --> be_db
     end
 
@@ -66,8 +66,8 @@ flowchart TB
     classDef planned fill:#f5f5f5,stroke:#9e9e9e,stroke-dasharray:5 4,color:#1b1b1b
     classDef info fill:#ffffff,stroke:#ffffff,color:#1b1b1b
 
-    class user,fe_features,fe_api,vite_proxy,be_main,be_router,t_fe,t_be,t_e2e,pg,pgadmin existing
-    class fe_app,fe_hooks,fe_shared,rproxy,contract,be_core,be_service,be_models,be_db,orm planned
+    class user,fe_app,fe_features,fe_hooks,fe_api,fe_shared,vite_proxy,contract,be_main,be_core,be_router,be_db,orm,t_fe,t_be,t_e2e,pg,pgadmin existing
+    class rproxy,be_service,be_models planned
     class fe_stack,be_stack info
 ```
 
@@ -75,5 +75,5 @@ flowchart TB
 
 - **Top to bottom is one request**: a component calls a TanStack Query hook, the hook calls the feature's `api.ts`, which uses the shared `openapi-fetch` client; the request leaves the browser as a same-origin `/api/...` call, reaches `be` through the Vite proxy (development) or the reverse proxy (production), and goes router → service → models → session → PostgreSQL. The full sequence is in section 7 of [solution-design.md](solution-design.md).
 - **The contract box** in the boundary layer is not a runtime component: it is how `fe` gets its types from `be`'s OpenAPI schema.
-- **Today** the `fe` scaffold calls `fetch` directly from `src/api/` and the `be` scaffold has a single `health.py` module; the feature layout above is where both are heading.
-- PostgreSQL is marked as existing because the dev `docker-compose.yaml` already runs it, although no `be` code uses it yet.
+- **Today** the only feature is `health`: in `fe` it already follows the full layout (route, component, `useHealth` hook, `api.ts` on the shared client); in `be` it has `router.py` and `schemas.py` only, because it has no application logic and no table. `service.py` and feature `models.py` arrive with the first domain feature.
+- The persistence layer exists and is tested (session per request, empty Alembic baseline, migration drift test), but no table is defined yet, and `GET /api/health` does not touch the database.
