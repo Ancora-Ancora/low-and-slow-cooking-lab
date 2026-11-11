@@ -16,3 +16,6 @@ low-and-slow-cooking-lab-be/
 
 # handoff documents (local, per session)
 handoff/
+
+# screenshots shared with the agent for review (local only)
+screenshot/

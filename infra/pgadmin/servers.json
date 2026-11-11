@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "low-and-slow-cooking-lab (dev)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "low-and-slow-cooking-lab-dev",
+      "Username": "low_and_slow",
+      "PassFile": "/var/lib/pgadmin/pgpass",
+      "SSLMode": "prefer"
+    }
+  }
+}
