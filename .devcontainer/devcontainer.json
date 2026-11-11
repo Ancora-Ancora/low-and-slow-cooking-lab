@@ -1,0 +1,79 @@
+{
+  // Orchestrator dev container: mra-flow tooling (bd, openspec, Claude Code)
+  // plus the be and fe toolchains, so features can be run and tried while they
+  // are built. Start both apps with: scripts/dev.sh [<change-id>]
+  "name": "low-and-slow-cooking-lab",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "USERNAME": "${localEnv:USER}",
+      "USER_HOME": "${localEnv:HOME}"
+    }
+  },
+  "remoteUser": "${localEnv:USER}",
+  "updateRemoteUserUID": true,
+
+  // Same absolute path as on the host: git worktrees in .worktrees/ store
+  // absolute paths, and the host Docker daemon resolves compose.yaml's bind
+  // mounts (infra/postgres/init) against host paths.
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+
+  // Host networking: postgres (127.0.0.1:5432), be (:8000) and fe (:5173)
+  // are on the same localhost inside and outside the container.
+  "runArgs": ["--network=host"],
+
+  "mounts": [
+    // Claude Code config, plugins (superpowers, mattpocock-skills), the
+    // mra-flow user layer and the login, shared with the host.
+    "source=${localEnv:HOME}/.claude,target=${localEnv:HOME}/.claude,type=bind",
+    // gh login, used as git credential helper for pushes (bd memory git-push-credentials).
+    "source=${localEnv:HOME}/.config/gh,target=${localEnv:HOME}/.config/gh,type=bind",
+    // uv's Python installs and the pnpm store, shared with the host: the be
+    // .venv links to ~/.local/share/uv/python/... and fe/node_modules records
+    // ~/.local/share/pnpm/store, so host and container use the same installs
+    // instead of rebuilding them on every switch.
+    "source=${localEnv:HOME}/.local/share/uv,target=${localEnv:HOME}/.local/share/uv,type=bind",
+    "source=${localEnv:HOME}/.local/share/pnpm,target=${localEnv:HOME}/.local/share/pnpm,type=bind"
+  ],
+  "containerEnv": {
+    // The workspace and the store are different mounts, so pnpm would pick a
+    // .pnpm-store at the workspace root and then purge the host's node_modules.
+    "npm_config_store_dir": "${localEnv:HOME}/.local/share/pnpm/store"
+  },
+  // Bind mount sources must exist on the host.
+  "initializeCommand": "mkdir -p \"$HOME/.claude\" \"$HOME/.config/gh\" \"$HOME/.local/share/uv\" \"$HOME/.local/share/pnpm\"",
+
+  "features": {
+    // Docker CLI + compose against the host daemon, for the orchestrator's compose.yaml.
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "docker compose up -d --wait",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bierner.markdown-mermaid",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        // New terminals always start at the orchestrator root, whatever file
+        // is active or whatever directory a restored session was left in.
+        "terminal.integrated.cwd": "${workspaceFolder}",
+        "terminal.integrated.splitCwd": "workspaceRoot",
+        // The orchestrator has no Python code: do not activate the be .venv
+        // in every terminal (use 'uv run' inside the be checkout instead).
+        "python.terminal.activateEnvironment": false
+      }
+    }
+  }
+}
