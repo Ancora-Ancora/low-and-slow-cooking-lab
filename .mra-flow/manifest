@@ -1,5 +1,5 @@
 {
-  "version": "0.1.8",
+  "version": "0.1.9",
   "files": {
     ".claude/skills/mra-archive/SKILL.md": "757940446057a60619ebc7d241d73e87c68f1232392dbb755d1defe64c765994",
     ".claude/skills/mra-build/SKILL.md": "690179fe39d474ca2823d63d69fd48e3abadbc369bca018dfa1a27abec0979e9",
@@ -20,7 +20,7 @@
     ".mra-flow/docs/agents/domain.md": "eabac30635e948903ae9394691dad4e538b17b0dca4eabc71c868f3563ddabf7",
     ".mra-flow/docs/agents/issue-tracker.md": "2dd54e058a448f0d5dc2eda7d7b2457e2439a85a5c249ea88529168c4d226b80",
     ".mra-flow/docs/agents/triage-labels.md": "30cc0fda6169eee44c118dabc9102576d7c68556885528bbbd3f3eeb205babd6",
-    ".mra-flow/docs/mra-flow.md": "f2d1141dc06ef4a4608feac13325fa9c1a5856fc75ef68a96a3d29340744aadc",
+    ".mra-flow/docs/mra-flow.md": "88e484da9682b6d0ba3ad49f961ba1c4b37e8558043486a9d8c76b7eb5055b88",
     "openspec/schemas/mra-flow/schema.yaml": "6744181e71d07e75a2f8b912d3d4472fc0b72907529059b5486d097a8bf4e486",
     "openspec/schemas/mra-flow/templates/design.md": "13d15b9b8729ee4a1faa3ae107daf92cb31d70d16e9fb261204872b016c074a7",
     "openspec/schemas/mra-flow/templates/proposal.md": "0dd70e35db5c696ba8ac3cc3a53e2d6561865c1e4e7d49db5a1eaa3e4a6ad86e",
