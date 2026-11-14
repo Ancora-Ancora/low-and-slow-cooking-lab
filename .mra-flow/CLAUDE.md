@@ -33,6 +33,7 @@ Every feature goes through the `mra-flow` workflow (diagram: `.mra-flow/docs/mra
 | any time | `/mra-update <change-id>` | revised artifacts, beads reconciled |
 | rare | `/mra-sync <change-id>` | delta specs merged into main specs before archive |
 | rare | `/mra-hotfix <bd-id \| bug>` | bug in an archived feature fixed test-first, verified and integrated |
+| any time | `/mra-drift [capability]` | drift report: specs vs. real code, read-only |
 | end of session | `/mattpocock-skills:handoff [next focus]` | `handoff/ho-<datetime>.md` (`read: false`), auto-loaded once by the next session (handoff rules: installed with `install.sh --user`) |
 
 Rules:
@@ -41,6 +42,13 @@ Rules:
 - An `mra-*` command whose argument is a question instead of what its argument hint asks for gets an answer in the context of the current phase; the phase is not restarted.
 - Write code only in `.worktrees/<change-id>/<key>` (or `.worktrees/hotfix-<bd-id>/<key>` for `/mra-hotfix`), never in this repo and never on the code repos' main branch.
 - The other `/opsx:*` and `/mattpocock-skills:*` commands stay available for one-off use; the `mra-*` commands are the default path.
+
+### Spec drift
+
+`openspec/specs/` is written once per change; colleagues' other work on the code repos never touches it, so it can go stale.
+
+- Before `/mra-grill` or `/mra-propose` on a capability that already has a spec, run `/mra-drift <capability>` and resolve DRIFT-SPEC items first (both skills ask this on your behalf; you can also run it yourself first).
+- After `/mra-hotfix`, or any manual change that alters specified behaviour, run `/mra-drift <capability>` and sync the spec.
 
 ### How this overrides the beads defaults
 
