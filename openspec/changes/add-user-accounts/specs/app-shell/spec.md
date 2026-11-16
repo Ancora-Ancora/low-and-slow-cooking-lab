@@ -1,0 +1,91 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Root address shows the home to a signed-in user
+The frontend SHALL show the home page at the root address `/` to a signed-in user. Until cooks exist, the home SHALL greet the user by their display name and say that there are no cooks yet.
+
+#### Scenario: Signed-in user opens the root address
+- **WHEN** a signed-in user named "Matteo" opens `/`
+- **THEN** the home page is shown with a greeting that includes "Matteo"
+
+### Requirement: Signed-out visitors are sent to the welcome page
+When a person who is not signed in opens a page that needs a user, or when any API call of such a page answers `401`, the frontend SHALL show the welcome page at `/welcome`, keeping the requested address to return to after sign-in.
+
+#### Scenario: Signed-out visitor opens the root address
+- **WHEN** a person who is not signed in opens `/`
+- **THEN** the welcome page is shown
+
+#### Scenario: Session expires while using the app
+- **WHEN** an API call of a page at `/` answers `401`
+- **THEN** the welcome page is shown
+- **AND** signing in from it returns the person to `/`
+
+### Requirement: Welcome page offers sign-in
+The welcome page SHALL present the app and offer one "Sign in / Sign up" action that starts sign-in at the backend with the address to return to. When it is opened after a failed sign-in, it SHALL say that sign-in did not succeed.
+
+#### Scenario: Start sign-in from the welcome page
+- **WHEN** a person on `/welcome` chooses "Sign in / Sign up"
+- **THEN** the browser goes to `/api/auth/login` with the address to return to
+
+#### Scenario: Sign-in failed
+- **WHEN** a person opens `/welcome?signin=failed`
+- **THEN** the page says that sign-in did not succeed and still offers "Sign in / Sign up"
+
+#### Scenario: Signed-in user opens the welcome page
+- **WHEN** a signed-in user opens `/welcome`
+- **THEN** the home page is shown
+
+### Requirement: Status page is public at its own address
+The frontend SHALL show the backend status page at `/status` to anyone, signed in or not.
+
+#### Scenario: Open the status page signed out
+- **WHEN** a person who is not signed in opens `/status`
+- **THEN** the backend status page is shown
+
+### Requirement: Frame offers a way back
+Every page except the home and the welcome page SHALL show a back arrow in the frame that returns to the previous page, or to the home when there is none.
+
+#### Scenario: Back from a page opened directly
+- **WHEN** a signed-in user opens `/status` directly and uses the back arrow
+- **THEN** the home page is shown
+
+#### Scenario: No back arrow on the home
+- **WHEN** a signed-in user is on the home page
+- **THEN** the frame shows no back arrow
+
+### Requirement: Frame has an account menu
+For a signed-in user the frame SHALL show an account menu with the user's display name, the language selector and "Sign out". Signing out SHALL end the session and leave the person on the welcome page.
+
+#### Scenario: Sign out from the menu
+- **WHEN** a signed-in user chooses "Sign out" in the account menu
+- **THEN** the session is ended
+- **AND** the welcome page is shown
+
+#### Scenario: No account menu when signed out
+- **WHEN** a person who is not signed in is on the welcome page
+- **THEN** the frame shows no account menu
+
+### Requirement: Pages are laid out for the phone
+Every page SHALL be laid out as a single column for phone screens, with touch targets at least 44 by 44 CSS pixels. On screens wider than a phone the column SHALL keep its phone width, centred.
+
+#### Scenario: Wide screen
+- **WHEN** a page is shown in a window 1280 CSS pixels wide
+- **THEN** its content stays in a centred column no wider than a phone screen
+
+### Requirement: Theme follows the system setting
+The frontend SHALL show a light theme when the system prefers light colours and a dark theme when it prefers dark colours, switching when the setting changes.
+
+#### Scenario: System in dark mode
+- **WHEN** the device prefers a dark colour scheme
+- **THEN** pages show the dark theme
+
+#### Scenario: Setting changes while the app is open
+- **WHEN** the device switches from dark to light while a page is open
+- **THEN** the page switches to the light theme without a reload
+
+## REMOVED Requirements
+
+### Requirement: Root address shows the status page
+**Reason**: The root address now shows the home to a signed-in user and the welcome page to anyone else.
+**Migration**: The status page is at `/status` (requirement "Status page is public at its own address").
