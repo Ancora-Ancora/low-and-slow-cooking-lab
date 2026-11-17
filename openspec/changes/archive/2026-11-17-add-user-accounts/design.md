@@ -39,11 +39,11 @@ See proposal.md - Why. The current state:
 
 ### D2. OIDC client: Authlib on httpx, discovery, PKCE and nonce
 
-`oidc.py` wraps `authlib.integrations.httpx_client.AsyncOAuth2Client`:
+`oidc.py` wraps `authlib.integrations.httpx_client.OAuth2Client`, the synchronous client: the login and callback endpoints also write to the database, so they are plain `def` like every be endpoint that does (ADR-0004), and a plain `def` cannot await an async client.
 - It reads `{issuer}/.well-known/openid-configuration` once and caches it in the process, together with the JWKS. The JWKS is reloaded once when the `kid` of an ID token is unknown.
 - It builds the authorization URL with `response_type=code`, `scope=openid profile email`, PKCE `S256`, a random `state` and `nonce`, and `ui_locales` set to the shown language.
 - It redeems the code with `client_secret_basic` (a confidential client).
-- It validates the ID token with `authlib.jose`: signature against the JWKS, `iss`, `aud`, `exp` and `nonce`.
+- It validates the ID token with `joserfc` (the successor of `authlib.jose`, by the same authors, which Authlib 1.9 depends on and deprecates `authlib.jose` for): signature against the JWKS, `iss`, `aud`, `exp` and `nonce`.
 
 Only the claims `sub`, `name` and `email` are used, and the tokens are discarded at the end of the callback.
 
@@ -138,14 +138,15 @@ Unit tests of `return_to` normalisation, the session expiry rule and the claim m
 - `components/AccountMenu.tsx`.
 
 `app/`:
-- `RequireUser`: a layout route; while `me` is loading it shows the frame, and when `me` is `null` it renders `<Navigate to="/welcome?next=<current path>" replace />`;
+- `RequireUser`: a layout route; while `me` is loading it shows the frame, when `me` is `null` it renders `<Navigate to="/welcome?next=<current path>" replace />`, and otherwise it renders `<Outlet context={me} />`, from which the pages under it (the home) read the user, because a feature cannot import another feature;
+- `RedirectSignedIn`: the layout route around `/welcome` that sends a signed-in user to `next` (or `/`), for the same reason;
 - the query client gets a `QueryCache`/`MutationCache` `onError` that, for `ApiError.status === 401`, sets `["me"]` to `null`. A session that expires mid-use therefore lands on the welcome page through the same guard.
 
 `features/welcome/`:
-- `/welcome` is public. It redirects to `next` (or `/`) when `me` is set, shows the `signin=failed` message, and its "Sign in / Sign up" is a plain link to `/api/auth/login?return_to=<next>&language=<shown>[&set_language=true]`, a full-page navigation.
+- `/welcome` is public. Under `RedirectSignedIn` it is left for `next` (or `/`) when `me` is set. It shows the `signin=failed` message, and its "Sign in / Sign up" is a plain link to `/api/auth/login?return_to=<next>&language=<shown>[&set_language=true]`, a full-page navigation.
 
 `features/home/`:
-- `/`, under `RequireUser`: the greeting and the empty state.
+- `/`, under `RequireUser`: the greeting (the user comes from `RequireUser`'s outlet context) and the empty state.
 
 `health`'s route moves to `/status` and stays outside the guard, and so does `NotFound`.
 
@@ -157,7 +158,10 @@ Unit tests of `return_to` normalisation, the session expiry rule and the claim m
 
 `shared/i18n/` holds:
 - `resolveLanguage({ saved, choice, browser })`: the order is the user's saved language, then the welcome choice, then `navigator.languages`, where a first entry starting with `it` gives `it` and anything else gives `en`;
-- `useLanguage()`: switches i18next, sets `<html lang>`, and when signed in calls `PATCH /api/me`, updating `["me"]`.
+- `useLanguageSwitch()`: switches i18next and sets `<html lang>`;
+- `LanguageSelector`, and the helpers that read, save and clear the welcome choice.
+
+`features/account/hooks/useLanguage()` builds on `useLanguageSwitch()`: it applies the saved language when `me` loads, and when signed in a change calls `PATCH /api/me`, updating `["me"]`. It lives in the feature because only `features/<x>/api.ts` calls the HTTP client and `shared/` cannot import a feature.
 
 A welcome-page choice is kept in `localStorage` key `lsl.languageChoice`, and cleared once the signed-in `me` has a language.
 
@@ -228,7 +232,7 @@ The fe implements against exactly this; the be guarantees it. Everything not lis
 - [The mock provider behaves differently from Zitadel] → The flow uses only standard OIDC (discovery, PKCE, `client_secret_basic`, RP-Initiated Logout with `client_id`). A manual check against a Zitadel dev project happens before the first deployment (Open Questions).
 - [`sign_in_attempts` grows with abandoned sign-ins] → Expired rows are purged at each `GET /api/auth/login`.
 - [A stale service worker keeps an old build] → `autoUpdate` reloads on a new version. The production proxy must serve `sw.js` with `Cache-Control: no-cache`, which is added to solution-design §9.
-- [JSDOM has no service worker and no `matchMedia` changes] → PWA behaviour is checked in the integration task (Lighthouse "installable", offline in devtools). The theme is checked through the `prefers-color-scheme` emulation in a browser. Unit tests cover `OfflineGate` with stubbed `navigator.onLine`.
+- [JSDOM has no service worker and no `matchMedia` changes] → PWA behaviour is checked in the integration task (Chromium's installability check through CDP `Page.getInstallabilityErrors`, since Lighthouse 12 dropped its "installable" audit; offline in devtools). The theme is checked through the `prefers-color-scheme` emulation in a browser. Unit tests cover `OfflineGate` with stubbed `navigator.onLine`.
 
 ## Migration Plan
 
