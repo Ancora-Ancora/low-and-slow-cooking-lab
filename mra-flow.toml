@@ -12,3 +12,4 @@ path = "low-and-slow-cooking-lab-fe"
 remote = "https://github.com/Ancora-Ancora/low-and-slow-cooking-lab-fe.git"
 description = "Frontend: React/Vite SPA, consumes the be API (ADR-0002)"
 depends_on = ["be"]
+ui_paths = ["src", "index.html", "public"]
