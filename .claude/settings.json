@@ -9,6 +9,26 @@
           }
         ],
         "matcher": ""
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"/home/pc/source/repos/low-and-slow-cooking-lab/.mra-flow/hooks/check-drift.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"/home/pc/source/repos/low-and-slow-cooking-lab/.mra-flow/hooks/check-update.py\"",
+            "timeout": 15
+          }
+        ]
       }
     ]
   },

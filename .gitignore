@@ -19,3 +19,7 @@ handoff/
 
 # screenshots shared with the agent for review (local only)
 screenshot/
+
+# mra-flow
+.mra-flow/drift-state.json
+.mra-flow/update-state.json
