@@ -23,9 +23,9 @@ Only create worktrees for repos that have tasks (a `repo:<key>` label on an open
 ## Steps
 
 1. Preconditions: the epic for `openspec:<change-id>` exists and has open children. Otherwise stop and suggest `/mra-track <change-id>`.
-2. **Toolchain preflight.** For each repo with tasks, run the `--version` of every tool its `CLAUDE.md` build/test commands use (e.g. `uv`, `pnpm`, `node`). If a task needs a browser (e2e, page check), check the browser tool the repo's tests use actually launches (look for setup notes with `bd memories <tool>`). Stop and report what is missing, with the install command; do not start with a broken toolchain.
+2. **Toolchain preflight.** For each repo with tasks, run the `--version` of every tool its `CLAUDE.md` build/test commands use (e.g. `uv`, `pnpm`, `node`). If a task needs a browser (e2e, page check), check the browser tool the repo's tests use actually launches (look for setup notes with `bd memories <tool>`). If the change touches a repo's `ui_paths` (`.mra-flow/bin/mra-repo ui-paths <key>`), check now what `/mra-qa-ui` will need (its step 4: `node`, Playwright, the interactive browser tool of `bd memories qa-ui`), so verify does not stop on it. Stop and report what is missing, with the install command; do not start with a broken toolchain.
 3. **Worktrees.** Call the Skill tool with `superpowers:using-git-worktrees`, and apply it per repo with the layout above (`git -C <path> worktree add <orchestrator>/.worktrees/<change-id>/<key> -b change/<change-id>`). If a repo has no commits yet (`git -C <path> rev-parse HEAD` fails), stop and ask the user to create an initial commit there first. Reuse existing worktrees.
-4. **Plan.** Call the Skill tool with `superpowers:writing-plans`. Inputs: `proposal.md`, `specs/`, `design.md` (its `## Contract:` sections first), `GLOSSARY.md`, relevant ADRs, and `bd children <epic>`. Overrides:
+4. **Plan.** Call the Skill tool with `superpowers:writing-plans`. Inputs: `proposal.md`, `specs/`, `design.md` (its `## Contract:` sections first), the relevant glossaries and ADRs (`.mra-flow/docs/agents/domain.md`), and `bd children <epic>`. Overrides:
    - Save to `openspec/changes/<change-id>/plan.md`, not `docs/superpowers/plans/`. It stays there and is archived with the change.
    - The plan header's `**Spec:**` field lists `openspec/changes/<change-id>/proposal.md`, `specs/` and `design.md`: the OpenSpec change is the binding authority.
    - One `### Task N: [<bd-id>] <title>` per beads issue: never add, merge or drop tasks. Order them so every task comes after the tasks it depends on (`bd dep list <child-id> <child-id> ...` for all children).
@@ -50,15 +50,16 @@ Only create worktrees for repos that have tasks (a `repo:<key>` label on an open
 
 ## Progress bar
 
-From plan approval (step 4) until the last task closes, every message the controller writes to the user starts with one progress line, so the user always sees where the build stands. The line holds two bars side by side: the epic's tasks, then the current task.
+From plan approval (step 4) until the last task closes, every message the controller writes to the user starts with a two-line progress block, so the user always sees where the build stands: the epic's tasks on the first line, the current task on the second, with both bars starting in the same column.
 
 ```
-mra-build <change-id> tasks [████████░░░░░░░░░░░░] 4/10 · Task 5: [<bd-id>] <title> · task [██████░░░░] ~60% spec review
+Tasks done     [███████ 4/10 ░░░░░░░] mra-build <change-id>
+Current Task 5 [███████ 60% ░░░░░░░░] spec review | [<bd-id>] <title>
 ```
 
-- **Tasks bar:** 20 cells; filled cells = `round(20 × closed / total)`, where `closed` and `total` count the epic's children (`bd children <epic>`), so the bar survives compaction and grows when step 6 adds bugs to the epic. Read them from beads, never from memory.
-- **Current task:** the plan task being worked on, with its stage: `claimed` → `implementing` → `spec review` → `quality review` → `fixing review` → `closed`. During step 6 it reads `final review <key>` (or the fix being worked on); with nothing in flight, `idle`.
-- **Task bar:** 10 cells for the current task's own progress, with the percentage after it. The controller cannot see inside a running subagent, so the percentage is an estimate from the stage: `claimed` ~5%, `implementing` 10-50%, `spec review` / `quality review` 60-80%, `fixing review` ~85%, `closed` 100%. Prefix it with `~` while it is an estimate. Refine it as reports arrive (e.g. a fix round lowers it back into the review range), and never let it reach 100% before `bd close`. With nothing in flight, the bar is full after a close and empty when idle before the first dispatch.
+- **Line 1, tasks:** `Tasks done`, padded with spaces so its bar starts in the same column as line 2's, then the bar, then `mra-build <change-id>`. The bar has 20 cells: `█` cells = `round(20 × closed / total)`, then one `▓` cell for the task in flight (none when idle), the rest `░`; then ` <closed>/<total> ` overwrites the cells starting at `(20 - its length) // 2`. `closed` and `total` count the epic's children (`bd children <epic>`), so the bar survives compaction and grows when step 6 adds bugs to the epic. Read them from beads, never from memory.
+- **Line 2, current task:** `Current Task <N>` (its plan task number), then its own bar with the percentage inside it, then the stage, then `| [<bd-id>] <title>`. Stages: `claimed` → `implementing` → `spec review` → `quality review` → `fixing review` → `closed`. During step 6 it reads `final review <key>` (or the fix being worked on); with nothing in flight, `idle`.
+- **Task bar:** 20 cells, the same length as line 1's bar: `█` cells = `round(20 × percentage / 100)`, the rest `░`, then the percentage padded with one space each side (` 60% `, ` 100% `) overwrites the cells starting at `(20 - its length) // 2`, so the bar keeps its 20-cell width. The controller cannot see inside a running subagent, so the percentage is an estimate from the stage: `claimed` ~5%, `implementing` 10-50%, `spec review` / `quality review` 60-80%, `fixing review` ~85%, `closed` 100%; the stage after the bar already marks it as an estimate, so no `~`. Refine it as reports arrive (e.g. a fix round lowers it back into the review range), and never let it reach 100% before `bd close`. With nothing in flight, the bar is full after a close and empty when idle before the first dispatch.
 - **When:** after plan approval, before each dispatch, after each implementer or reviewer report, after each `bd close`, and on resume after compaction. Print it as plain text (a fenced code block), not through a todo list: beads stays the source of truth.
 
 ## Rules
