@@ -1,5 +1,5 @@
 ---
-initiative: low-and-slow-cooking-lab
+initiative: go-live
 title: Low & Slow Cooking Lab
 status: active
 epic: low-and-slow-cooking-lab-349
@@ -134,3 +134,4 @@ Effective hours per phase, written by `mra-effort record` at archive.
 - 2026-11-25 (roadmap `go-live`, merged here) created: add-ci S 1–2 d, add-release-images M 2–4 d, add-error-tracking M 2–3 d, add-session-hygiene S 1–2 d, add-privacy-and-version M 2–3 d, add-production-stack L 4–7 d, add-backups-and-monitoring M 2–4 d, go-live S 1–3 d (total 15–28 d)
 - 2026-11-26 merged roadmap `go-live` as slices 8–15 (one initiative per project); their day estimates re-estimated in effective hours from the actuals of slices 1–7; initiative active again
 - 2026-11-27 start and end of every slice from the session logs (mra-flow 0.1.36), widened to the stretches assigned by hand
+- 2026-11-27 renamed from `low-and-slow-cooking-lab` to `go-live`, the default name of the project's one initiative (mra-flow 0.1.38)

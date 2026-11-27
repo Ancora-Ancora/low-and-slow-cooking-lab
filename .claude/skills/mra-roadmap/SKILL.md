@@ -2,18 +2,18 @@
 name: mra-roadmap
 description: Use when an effort in an mra-flow orchestrator is too large for one change and needs to be cut into estimated slices before the first change - the optional initiative level above phase 1 of the mra-flow workflow.
 disable-model-invocation: true
-argument-hint: <topic> | <project> (revise) | --from <wayfinder-map-epic> | --retro [<project>]
+argument-hint: <topic> | <initiative> (revise) | --from <wayfinder-map-epic> | --retro [<initiative>, default go-live]
 ---
 
 # mra-roadmap — initiative: breadth grill, slices and estimates
 
-Cut the effort in `$ARGUMENTS` into slices, one change each, estimate them and record the result as `docs/roadmap/<initiative>.md` plus an initiative epic with one slice epic per slice. The project has **one** initiative, named after the project, and every change is a slice of it (*One initiative per project*). The file format, the size scale, the totals, the actuals and the beads conventions are in `.mra-flow/docs/agents/roadmap.md`: read it first and follow it exactly.
+Cut the effort in `$ARGUMENTS` into slices, one change each, estimate them and record the result as `docs/roadmap/<initiative>.md` plus an initiative epic with one slice epic per slice. The project has **one** initiative, `go-live` unless the user names it otherwise, and every change is a slice of it (*One initiative per project*). The file format, the size scale, the totals, the actuals and the beads conventions are in `.mra-flow/docs/agents/roadmap.md`: read it first and follow it exactly.
 
 ## Modes
 
 Pick the mode from `$ARGUMENTS`:
 
-The initiative is always `<project>`, the orchestrator repo's directory name; an argument naming another initiative is read as a topic.
+The initiative is the one roadmap in `docs/roadmap/`, whatever its name. When there is none yet, it is named by the argument (`--retro <name>`, `/mra-roadmap <name>`), and `go-live` when the command gives none: propose `go-live` as that argument, and use the name typed instead when the user gives another. Once a roadmap exists, an argument naming another initiative is read as a topic.
 
 - **new** — a topic, no roadmap yet and no change yet (nothing archived, in flight or tracked);
 - **revise** — the project's roadmap exists: a topic adds its slices to it; any other `docs/roadmap/*.md` is merged into it and a roadmap in days is converted (step 2);
@@ -31,7 +31,7 @@ The initiative is always `<project>`, the orchestrator repo's directory name; an
      - every other `docs/roadmap/*.md` → its slices, merged (*One initiative per project*), converted to hours if in days (*A roadmap in days*);
      - open epics in beads that are no change yet (`bd list -t epic --all`, not `openspec:`-labelled, not closed) → `planned` slices, keeping their epic.
 
-     Show the list and ask, in one question, only which to **leave out** (default: none). For each done change, collect what it built (proposal Why, specs touched, repos) and its actual hours per phase with `.mra-flow/bin/mra-effort measure <change-id> --json`, gathering its aliases and assigning the stretches without a change id as *Actuals* in `.mra-flow/docs/agents/roadmap.md` says for `--retro`; propose one figure per change, with the assignments and its start and end, and ask the user to confirm or correct the whole list in one question. For an in-progress change, measure it too and show the hours so far in the close summary (its actual is recorded at `/mra-archive`).
+     Show the list and ask, in one question, only which to **leave out** (default: none). For each done change, collect what it built (proposal Why, specs touched, repos) and its actual hours per phase with `.mra-flow/bin/mra-effort measure <change-id> --json`, whose `inferred` stretches already cover the commands that named no change (*Actuals* in `.mra-flow/docs/agents/roadmap.md`); settle what is left as that section says; propose one figure per change, with the assignments and its start and end, and ask the user to confirm or correct the whole list in one question. For an in-progress change, measure it too and show the hours so far in the close summary (its actual is recorded at `/mra-archive`).
    - **revise**: read the roadmap; only rows with status `planned` or `proposed` are open to change. First merge any other `docs/roadmap/*.md` and convert a roadmap in days (both in `.mra-flow/docs/agents/roadmap.md`), showing the result in one question. Then ask what triggered the revision (a new topic, a `/mra-grill` roadmap impact, a new requirement, a slice found too large) and grill only that.
 3. **Breadth grill.** Call the Skill tool with `mattpocock-skills:grilling`, then with `mattpocock-skills:domain-modeling`. Run the session with both active: resolved terms go to the glossary, ADR-worthy cross-cutting decisions go to the ADRs (narrowest context, per `.mra-flow/docs/agents/domain.md`). Override grilling's rounds: ask **one question per message**, each with your recommended answer, and wait for the reply. Go **wide, not deep**, through this agenda, skipping what the seed already settled:
    1. destination: what is true when the initiative is done;
