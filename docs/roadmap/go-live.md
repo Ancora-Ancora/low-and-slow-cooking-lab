@@ -71,7 +71,7 @@ Slices 8–15 sit well under this scale: the done slices 1–7 took 1–5 h each
 | 5 | add-meat-catalog | meat catalog with butcher charts and custom animals and cuts | be, fe | yes | 4 | none recorded | L | 8–14 | retro |  | done | low-and-slow-cooking-lab-ei9 | 2026-11-17 21:23 | 2026-11-19 09:47 | 3.7 |
 | 6 | add-cooks | a user's cooks, display units and wake lock | be, fe | yes | 5 | none recorded | L | 8–14 | retro |  | done | low-and-slow-cooking-lab-xs1 | 2026-11-19 09:47 | 2026-11-23 19:06 | 4.9 |
 | 7 | harden-cooks | harden the cooks API edges and frontend flows | be, fe | yes | 6 | sketch | M | 4–8 | retro |  | done | low-and-slow-cooking-lab-efu | 2026-11-23 19:06 | 2026-11-25 11:28 | 2.7 |
-| 8 | add-ci | CI on every PR: be pytest with PostgreSQL, ruff; fe test, lint, build, gen:api:check | be, fe | no | – | – | S | 1–3 | medium |  | in progress | low-and-slow-cooking-lab-mje.1 | 2026-11-25 13:41 |  |  |
+| 8 | add-ci | CI on every PR: be pytest with PostgreSQL, ruff; fe test, lint, build, gen:api:check | be, fe | no | – | – | S | 1–3 | medium |  | done | low-and-slow-cooking-lab-mje.1 | 2026-11-25 13:41 | 2026-11-27 01:50 | 2.8 |
 | 9 | add-release-images | be image (uvicorn, one-off migrate) and web image (Caddy + fe build) published to GHCR on a `vX.Y.Z` tag; image, environment, port and health contract | be, fe | yes | 8 | – | M | 2–5 | medium |  | planned | low-and-slow-cooking-lab-mje.2 |  |  |  |
 | 10 | add-error-tracking | Sentry (EU) in be and fe, DSN from the environment, no personal data, release set to the tag | be, fe | no | 9 | – | M | 2–4 | medium |  | planned | low-and-slow-cooking-lab-mje.3 |  |  |  |
 | 11 | add-session-hygiene | `cmp`: purge expired sessions, delete the replaced session row at sign-in, clear an unknown or expired cookie on 401 | be | no | – | – | S | 1–2 | high |  | planned | low-and-slow-cooking-lab-mje.4 |  |  |  |
@@ -93,12 +93,13 @@ Effective hours per phase, written by `mra-effort record` at archive.
 | add-meat-catalog | 0.3 |  | 0.5 | 0.2 | 0 | 1.9 | 0.4 | 0.1 | 0.2 | 0.1 |  |  | 3.7 |
 | add-cooks | 0.3 |  | 0.1 | 0.2 | 0.1 | 2.3 | 0.8 | 0.6 |  | 0.6 |  |  | 4.9 |
 | harden-cooks | 0.6 |  |  | 0.1 | 0 | 1.3 | 0.3 | 0.1 |  | 0.2 |  |  | 2.7 |
+| add-ci | 0.2 |  |  | 0.1 | 0.1 | 0.6 | 0.7 | 0.1 |  | 1 |  |  | 2.8 |
 
 ## Total
 
 - Estimate: 57–111 h
-- Forecast: 34.8–54.8 h
-- Progress: 7/15 slices; actual 19.8 h vs. estimated 42–76 h
+- Forecast: 36.6–54.6 h
+- Progress: 8/15 slices; actual 22.6 h vs. estimated 43–79 h
 - Period: 2026-11-03 23:27 → in progress (UTC)
 
 ## Assumptions
@@ -134,4 +135,5 @@ Effective hours per phase, written by `mra-effort record` at archive.
 - 2026-11-25 (roadmap `go-live`, merged here) created: add-ci S 1–2 d, add-release-images M 2–4 d, add-error-tracking M 2–3 d, add-session-hygiene S 1–2 d, add-privacy-and-version M 2–3 d, add-production-stack L 4–7 d, add-backups-and-monitoring M 2–4 d, go-live S 1–3 d (total 15–28 d)
 - 2026-11-26 merged roadmap `go-live` as slices 8–15 (one initiative per project); their day estimates re-estimated in effective hours from the actuals of slices 1–7; initiative active again
 - 2026-11-27 start and end of every slice from the session logs (mra-flow 0.1.36), widened to the stretches assigned by hand
+- 2026-11-27 add-ci done: actual 2.8 h vs. estimate 1–3 h (-7%)
 - 2026-11-27 renamed from `low-and-slow-cooking-lab` to `go-live`, the default name of the project's one initiative (mra-flow 0.1.38)
