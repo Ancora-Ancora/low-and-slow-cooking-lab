@@ -67,11 +67,11 @@ A service container `postgres:18.1` (same image as development) with `POSTGRES_U
 ### fe job
 
 1. `actions/checkout` of fe into `fe/`.
-2. `actions/checkout` of `Ancora-Ancora/low-and-slow-cooking-lab-be`, `ref: develop`, into `be/`, with `ssh-key: ${{ secrets.BE_DEPLOY_KEY }}` and `persist-credentials: false` (both checkouts), so neither the deploy key nor the job token stays readable by later steps, which run third-party actions and dependency code. The fe sits next to the be as in a change worktree, so the steps use the same `API_SCHEMA=../be/openapi.json` and `CATALOG_JSON=../be/catalog.json` the fe `CLAUDE.md` gives for worktrees. Checking out into `fe/` keeps `be/` outside the fe tree, so ESLint, Prettier and Vitest never see it.
+2. `actions/checkout` of `Ancora-Ancora/low-and-slow-cooking-lab-be`, `ref: develop`, into `be/`, with `token: ${{ secrets.BE_READ_TOKEN }}` and `persist-credentials: false` (both checkouts), so neither the read token nor the job token stays readable by later steps, which run third-party actions and dependency code. The fe sits next to the be as in a change worktree, so the steps use the same `API_SCHEMA=../be/openapi.json` and `CATALOG_JSON=../be/catalog.json` the fe `CLAUDE.md` gives for worktrees. Checking out into `fe/` keeps `be/` outside the fe tree, so ESLint, Prettier and Vitest never see it.
 3. `pnpm/action-setup` (reads `packageManager`, no `version` input), then `actions/setup-node` with `node-version-file: fe/.nvmrc`, `cache: pnpm`, `cache-dependency-path: fe/pnpm-lock.yaml`.
 4. In `fe/`: `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm gen:api:check`, `pnpm gen:catalog:check`.
 
-A missing or wrong `BE_DEPLOY_KEY` fails the be checkout step, so the job fails rather than skipping the generated-file checks (spec: "Backend unreadable"). A pull request opened from a fork gets no secrets; the repos are private and have no forks, so this is accepted. Alternatives (settled in `/mra-grill add-ci`): a fine-grained PAT (tied to a person, expires); a copy of the be files committed in fe (drifts silently).
+A missing, expired or revoked `BE_READ_TOKEN` fails the be checkout step (an empty `token` input is rejected, and the job's own token cannot read another private repo), so the job fails rather than skipping the generated-file checks (spec: "Backend unreadable"). A pull request opened from a fork gets no secrets; the repos are private and have no forks, so this is accepted. Alternatives: an SSH deploy key (chosen first in `/mra-grill add-ci`, but the organisation disables deploy keys and only an owner can enable them: `gh repo deploy-key add` answers `422`); a GitHub App (needs an owner to install it); a classic personal access token (its `repo` scope writes to every repo the user can reach); a copy of the be files committed in fe (drifts silently).
 
 ### Workflow shape is pinned by a test
 
@@ -79,35 +79,37 @@ Each repo adds a test that loads `.github/workflows/ci.yml` and asserts the even
 
 ### Merge gate by convention
 
-The rule goes into a new `## CI` section of each repo's `CLAUDE.md`: "Merge a pull request only when `gh pr checks <n>` is green on its latest commit; wait with `gh pr checks <n> --watch`. For a change spanning both repos, merge the be pull request first, then rerun the fe pull request's checks (`gh run rerun <run-id>` or a new push) and wait for green before merging it." It also names the workflow, its trigger events and the `BE_DEPLOY_KEY` secret, and how to run the same checks locally. The repo `CLAUDE.md` is where any session integrating that repo looks up its conventions, so `/mra-archive` and `/mra-hotfix` apply it without a change to the mra-flow skills.
+The rule goes into a new `## CI` section of each repo's `CLAUDE.md`: "Merge a pull request only when `gh pr checks <n>` is green on its latest commit; wait with `gh pr checks <n> --watch`. For a change spanning both repos, merge the be pull request first, then rerun the fe pull request's checks (`gh run rerun <run-id>` or a new push) and wait for green before merging it." It also names the workflow, its trigger events and the `BE_READ_TOKEN` secret, and how to run the same checks locally. The repo `CLAUDE.md` is where any session integrating that repo looks up its conventions, so `/mra-archive` and `/mra-hotfix` apply it without a change to the mra-flow skills.
 
 ## Contract: fe -> be
 
 Not an HTTP interface: the fe CI reads two committed files of the be repo.
 
-- **Access:** SSH deploy key, read-only, registered on `Ancora-Ancora/low-and-slow-cooking-lab-be` (title `fe CI`); its private key is the fe Actions secret `BE_DEPLOY_KEY`. No other secret is shared between the repos.
+- **Access:** a fine-grained personal access token of the user, resource owner `Ancora-Ancora`, repository access only `low-and-slow-cooking-lab-be`, repository permission Contents: read-only (Metadata: read-only comes with it), named `fe CI`; it is the fe Actions secret `BE_READ_TOKEN`. No other secret is shared between the repos.
 - **Ref:** the be's `develop` branch at the time of the fe run. The fe never pins a be commit.
 - **Files** (paths at the be repo root; their formats are unchanged by this change):
   - `openapi.json`: the be's OpenAPI document (`api-contract` spec), input of `pnpm gen:api:check` through `API_SCHEMA`;
   - `catalog.json`: the be's catalog export, input of `pnpm gen:catalog:check` through `CATALOG_JSON`.
 - **Order:** the be keeps both files current on `develop` (its own CI fails otherwise); a be change that alters either merges before the fe change that consumes it.
-- **Failure:** an unreadable repo (missing or revoked key) or a missing file fails the fe CI; the gen scripts exit `2` with `cannot read ...` in that case.
+- **Failure:** an unreadable repo (missing, expired or revoked token) or a missing file fails the fe CI; the gen scripts exit `2` with `cannot read ...` in that case.
 
 ## Risks / Trade-offs
 
 - [GitHub does not block a merge with red checks] → the convention in both `CLAUDE.md`, applied by `/mra-archive` and `/mra-hotfix`; moving to GitHub Team later turns it into a ruleset without changing the workflows.
 - [Actions minutes run out (2,000 a month)] → one job per repo, caches, cancellation of superseded runs, no runs on branch pushes, 15-minute cap. The be job with Postgres and the fe job with the PWA build are expected to take a few minutes each.
-- [The deploy key is lost or revoked] → the fe CI fails loudly at checkout; recreating it is two commands, kept in the fe `CLAUDE.md`.
+- [The token expires or is revoked] → the fe CI fails loudly at the be checkout; GitHub emails its owner before it expires; rotating it is a new token and one `gh secret set`, kept in the fe `CLAUDE.md`.
+- [The organisation requires an owner's approval of fine-grained tokens] → the token stays pending and the be checkout fails until an owner approves it in the organisation settings; its page shows this before the first run.
+- [The token is tied to one person] → if that person leaves the organisation, the fe CI fails at checkout until another member creates a new token; moving to a deploy key once an owner enables them changes only the checkout input and the secret.
 - [An fe pull request opened before its be counterpart merges shows a red `gen:api:check`] → expected; the archive order reruns it after the be merge.
 - [The be suite starts `oidc-provider-mock` in a thread and the PWA test runs a real `vite build`] → both already pass locally without network access beyond package install; if either is slow on the runner, the time limit reports it.
 
 ## Migration Plan
 
 1. Build: workflows, tests and `CLAUDE.md` on `change/add-ci` in both worktrees.
-2. Before `/mra-archive`, the user creates the deploy key and the secret (commands prepared in the fe `CLAUDE.md`):
-   - `ssh-keygen -t ed25519 -N "" -C "fe CI" -f <tmp>/be_deploy_key`
-   - `gh repo deploy-key add <tmp>/be_deploy_key.pub -R Ancora-Ancora/low-and-slow-cooking-lab-be -t "fe CI"` (read-only by default)
-   - `gh secret set BE_DEPLOY_KEY -R Ancora-Ancora/low-and-slow-cooking-lab-fe < <tmp>/be_deploy_key`, then delete both key files.
+2. Before `/mra-archive`, the user creates the token and the secret (steps prepared in the fe `CLAUDE.md`):
+   - at `https://github.com/settings/personal-access-tokens/new`: name `fe CI`, resource owner `Ancora-Ancora`, the longest expiration the organisation allows, repository access *Only select repositories* → `low-and-slow-cooking-lab-be`, repository permissions *Contents: Read-only*;
+   - if the token's page shows it pending, an owner approves it (organisation settings → Personal access tokens → Pending requests);
+   - `gh secret set BE_READ_TOKEN -R Ancora-Ancora/low-and-slow-cooking-lab-fe`, pasting the token at the prompt; the token is kept nowhere else.
 3. `/mra-archive`: the be pull request runs the be CI for the first time; merge on green. The fe pull request runs the fe CI against the merged be; merge on green.
 4. Rollback: delete `.github/workflows/ci.yml`; nothing else depends on it.
 

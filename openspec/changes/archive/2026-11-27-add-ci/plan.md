@@ -4,7 +4,7 @@
 
 **Goal:** A GitHub Actions `CI` workflow in be and fe that runs every documented check on pull requests to `develop`, on `develop` and on demand (fe also nightly), with its shape pinned by a test and the merge gate written in each repo's `CLAUDE.md`.
 
-**Architecture:** One workflow file per repo, `.github/workflows/ci.yml`, one job `checks`. The be job runs against a `postgres:18.1` service container; the fe job checks out fe into `fe/` and the be's `develop` into `be/` with a read-only deploy key, so the generated-file checks read `../be/openapi.json` and `../be/catalog.json`. A test in each repo's own suite loads the YAML and asserts its shape.
+**Architecture:** One workflow file per repo, `.github/workflows/ci.yml`, one job `checks`. The be job runs against a `postgres:18.1` service container; the fe job checks out fe into `fe/` and the be's `develop` into `be/` with a read-only fine-grained token (`BE_READ_TOKEN`; the deploy key of Tasks 3 and 4 is superseded by Task 6), so the generated-file checks read `../be/openapi.json` and `../be/catalog.json`. A test in each repo's own suite loads the YAML and asserts its shape.
 
 **Tech Stack:** GitHub Actions; be: uv, pytest, ruff, PyYAML; fe: pnpm 10, Node 22, Vitest, `yaml` package; `actionlint` through Docker.
 
@@ -19,7 +19,7 @@
 - uv pinned to `0.13.7` (the version in use).
 - be Postgres service: image `postgres:18.1`, `POSTGRES_USER=low_and_slow`, `POSTGRES_PASSWORD=low_and_slow`, `POSTGRES_DB=low-and-slow-cooking-lab-test`, port `5432:5432`, health check `pg_isready`. Job env: `TEST_DATABASE_URL=postgresql+psycopg://low_and_slow:low_and_slow@localhost:5432/low-and-slow-cooking-lab-test`, `DATABASE_URL=postgresql+psycopg://low_and_slow:low_and_slow@localhost:5432/low-and-slow-cooking-lab-ci-unused`.
 - be check commands, in order: `uv sync --locked`, `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`.
-- fe be checkout: `repository: Ancora-Ancora/low-and-slow-cooking-lab-be`, `ref: develop`, `path: be`, `ssh-key: ${{ secrets.BE_DEPLOY_KEY }}`; fe checkout `path: fe`; both with `persist-credentials: false` (amended after the final review, bug mje.1.9); no `continue-on-error` anywhere.
+- fe be checkout: `repository: Ancora-Ancora/low-and-slow-cooking-lab-be`, `ref: develop`, `path: be`, `token: ${{ secrets.BE_READ_TOKEN }}` (amended by `/mra-update`: was `ssh-key: ${{ secrets.BE_DEPLOY_KEY }}`, Task 6); fe checkout `path: fe`; both with `persist-credentials: false` (amended after the final review, bug mje.1.9); no `continue-on-error` anywhere.
 - fe check commands in `fe/`, in order: `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm gen:api:check`, `pnpm gen:catalog:check`; the last two with `API_SCHEMA: ../be/openapi.json` and `CATALOG_JSON: ../be/catalog.json`.
 - Every workflow file passes `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color` (run from the worktree root) with no output.
 - Repo content in English. No push, no PR: the implementer commits on `change/add-ci` only.
@@ -78,6 +78,8 @@ Worktree: `.worktrees/add-ci/be`. Commit message: `low-and-slow-cooking-lab-mje.
 
 ### Task 3: [low-and-slow-cooking-lab-mje.1.3] fe CI workflow and its shape test
 
+> Superseded in part by Task 6: the be checkout's `ssh-key: ${{ secrets.BE_DEPLOY_KEY }}` below became `token: ${{ secrets.BE_READ_TOKEN }}`.
+
 Worktree: `.worktrees/add-ci/fe`. Commit message: `low-and-slow-cooking-lab-mje.1.3 add-ci: add CI workflow and pin its shape`.
 
 **Files:**
@@ -103,6 +105,8 @@ Worktree: `.worktrees/add-ci/fe`. Commit message: `low-and-slow-cooking-lab-mje.
 - [ ] **Step 6: Commit** `.github/workflows/ci.yml ci-workflow.test.ts package.json pnpm-lock.yaml tsconfig.node.json CLAUDE.md`.
 
 ### Task 4: [low-and-slow-cooking-lab-mje.1.4] fe CLAUDE.md CI section, deploy key and merge gate
+
+> Superseded in part by Task 6: the deploy key text and its three commands below became the fine-grained token `BE_READ_TOKEN`.
 
 Worktree: `.worktrees/add-ci/fe`. Commit message: `low-and-slow-cooking-lab-mje.1.4 add-ci: document CI, the deploy key and the merge gate`.
 
@@ -137,3 +141,31 @@ Worktree: `.worktrees/add-ci/fe`. Commit message: `low-and-slow-cooking-lab-mje.
   - `BE_REPO=/nonexistent sh scripts/ci/gen-checks-against-be.sh` → exit `2`, message `cannot read be repo at /nonexistent`.
 - [ ] **Step 3: Document** in `## CI` of `CLAUDE.md`: the command, `BE_REPO`, `BE_REF`, exit codes. `pnpm test claude-md.test.ts && pnpm format:check`.
 - [ ] **Step 4: Commit** `scripts/ci/gen-checks-against-be.sh CLAUDE.md` (and `package.json` if changed). The task's close reason names the command `sh scripts/ci/gen-checks-against-be.sh` (from the fe repo root).
+
+### Task 6: [low-and-slow-cooking-lab-mje.1.15] fe CI reads the be with the fine-grained token BE_READ_TOKEN
+
+Worktree: `.worktrees/add-ci/fe`. Commit message: `low-and-slow-cooking-lab-mje.1.15 add-ci: read the be with a fine-grained token`.
+
+Why: the organisation `Ancora-Ancora` disables deploy keys (`gh repo deploy-key add` answers `422`), so design § fe job and § Contract: fe -> be now use a fine-grained personal access token. The spec is unchanged.
+
+**Files:**
+- Modify: `.github/workflows/ci.yml` (the be checkout step)
+- Modify: `ci-workflow.test.ts` (test "checks out fe and the be's develop side by side")
+- Modify: `CLAUDE.md` (`## CI` deploy-key bullet, Layout bullet of `claude-md.test.ts`)
+- Modify: `claude-md.test.ts` (`describe("CLAUDE.md CI")`)
+
+**Interfaces:**
+- Consumes: Task 3's workflow and test, Task 4's `## CI` section; contract fe -> be (design § Contract): secret `BE_READ_TOKEN`, a fine-grained token, resource owner `Ancora-Ancora`, only `low-and-slow-cooking-lab-be`, Contents: read-only.
+
+- [ ] **Step 1: Change the tests first.**
+  - `ci-workflow.test.ts`, "checks out fe and the be's develop side by side": the be checkout's `with` equals `{ repository: "Ancora-Ancora/low-and-slow-cooking-lab-be", ref: "develop", path: "be", "persist-credentials": false, token: "${{ secrets.BE_READ_TOKEN }}" }`; add `expect(steps.filter((step) => step.with && "ssh-key" in step.with)).toEqual([])`.
+  - `claude-md.test.ts`, the CI test (rename it "documents the workflow, the read token and the merge gate"): the required list replaces `BE_DEPLOY_KEY`, `gh repo deploy-key add`, `gh secret set BE_DEPLOY_KEY` with `BE_READ_TOKEN`, `https://github.com/settings/personal-access-tokens/new`, `Contents: Read-only`, `gh secret set BE_READ_TOKEN`; add a test "names no deploy key" asserting the section contains none of `BE_DEPLOY_KEY`, `ssh-keygen`, `deploy-key`.
+- [ ] **Step 2: Run** `pnpm test ci-workflow.test.ts claude-md.test.ts` → FAIL (the old `ssh-key` input and the old secret name).
+- [ ] **Step 3: Workflow.** In the be checkout step of `.github/workflows/ci.yml`, replace `ssh-key: ${{ secrets.BE_DEPLOY_KEY }}` with `token: ${{ secrets.BE_READ_TOKEN }}`; keep `persist-credentials: false`.
+- [ ] **Step 4: `CLAUDE.md` § CI.** Replace the deploy-key bullet with a `Read token` bullet: the be repo is private, so the checkout of `be/` uses the secret `BE_READ_TOKEN`, a fine-grained personal access token (the organisation disables deploy keys); a missing, expired or revoked token, or one still pending an owner's approval, fails the job at that checkout; it is not kept on the runner after checkout (`persist-credentials: false`). To create or rotate it (design § Migration Plan step 2):
+  - at `https://github.com/settings/personal-access-tokens/new`: name `fe CI`, resource owner `Ancora-Ancora`, the longest expiration the organisation allows, repository access *Only select repositories* → `low-and-slow-cooking-lab-be`, repository permissions *Contents: Read-only*;
+  - if its page shows it pending, an owner approves it (organisation settings → Personal access tokens → Pending requests);
+  - `gh secret set BE_READ_TOKEN -R Ancora-Ancora/low-and-slow-cooking-lab-fe`, pasting the token at the prompt; GitHub emails the token's owner before it expires.
+  In the Layout bullet of `claude-md.test.ts`, "the deploy key" becomes "the read token".
+- [ ] **Step 5: Run** `pnpm test ci-workflow.test.ts claude-md.test.ts` → PASS; `pnpm format:check && pnpm lint && pnpm test && pnpm build` → green; the actionlint command → no output; `grep -rn "BE_DEPLOY_KEY\|ssh-key\|deploy-key" .github CLAUDE.md *.test.ts` → only the two negative assertions.
+- [ ] **Step 6: Commit** `.github/workflows/ci.yml ci-workflow.test.ts claude-md.test.ts CLAUDE.md`.
