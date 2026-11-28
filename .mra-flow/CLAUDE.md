@@ -42,6 +42,9 @@ Every feature goes through the `mra-flow` workflow (diagram: `.mra-flow/docs/mra
 | any time | `/mra-drift [capability]` | drift report: specs vs. real code, read-only |
 | when stuck on a fact | `/mra-research <question> [--change <id>]` | cited note in `docs/research/` |
 | when stuck on design, or a new UI screen | `/mra-prototype <question>` | note in `docs/prototypes/`, verdict as ADR or carried decision; prototype kept on branch `prototype/<slug>` |
+| any time | `/mra-flow-version-check` | installed vs. newest mra-flow release and what it changes, read-only |
+| any time | `/mra-flow-update [X.Y.Z] [--user]` | mra-flow updated after confirmation, commit proposed |
+| any time | `/mra-flow-change <description>` | change to mra-flow itself, made, tested and committed in its source clone; release on confirmation |
 | end of session | `/mattpocock-skills:handoff [next focus]` | `handoff/ho-<datetime>.md` (`read: false`), auto-loaded once by the next session (handoff rules: installed with `install.sh --user`) |
 
 Rules:
@@ -50,6 +53,7 @@ Rules:
 - An `mra-*` command whose argument is a question instead of what its argument hint asks for gets an answer in the context of the current phase; the phase is not restarted.
 - Write code only in `.worktrees/<change-id>/<key>` (or `.worktrees/hotfix-<bd-id>/<key>` for `/mra-hotfix`, `.worktrees/proto-<slug>/<key>` for `/mra-prototype`), never in this repo and never on the code repos' main branch.
 - Every UI change is seen before it is specified: a prototype for a new screen, navigation element or interaction pattern, a sketch for a change to an existing screen. `/mra-grill` offers it, `/mra-propose` and `/mra-update` check it; see `.mra-flow/docs/agents/ui-preview.md`.
+- A module that other changes will reuse, or a seam, gets its interface designed before it is specified (`mattpocock-skills:codebase-design`, design it twice): `/mra-propose` and `/mra-update` run it, `/mra-roadmap` flags the slice; see `.mra-flow/docs/agents/module-design.md`.
 - The project has one initiative, `go-live` unless named otherwise on `/mra-roadmap`, and every change is one of its slices (`/mra-roadmap --retro` builds it from the changes already done; a new effort adds slices to it). An effort too large for one change gets its slices first: `/mra-roadmap` (or `/mattpocock-skills:wayfinder`, then `/mra-roadmap --from <map>`, when it is mostly open decisions). Then each slice goes through `/mra-grill` → `/mra-archive` like any change; the phase skills keep its row up to date. Without a roadmap nothing changes. See `.mra-flow/docs/agents/roadmap.md`.
 - The other `/opsx:*` and `/mattpocock-skills:*` commands stay available for one-off use; the `mra-*` commands are the default path.
 
@@ -59,8 +63,12 @@ Rules:
 
 - Before `/mra-grill` or `/mra-propose` on a capability that already has a spec, run `/mra-drift <capability>` and resolve DRIFT-SPEC items first (both skills ask this on your behalf; you can also run it yourself first).
 - After `/mra-hotfix`, or any manual change that alters specified behaviour, run `/mra-drift <capability>` and sync the spec.
-- A SessionStart hook (`.mra-flow/hooks/check-drift.py`) checks the code repos' default branches on every new session and recommends `/mra-drift` when one moved since the last check; it only recommends, never runs it. Its state file, `.mra-flow/drift-state.json`, is local and git-ignored.
-- A second SessionStart hook (`.mra-flow/hooks/check-update.py`) asks the mra-flow remote at most once every 24 hours for its newest release tag and, while it is newer than `.mra-flow/version`, tells the session to recommend the update command (never to run it). Its state file, `.mra-flow/update-state.json`, is local and git-ignored; `MRA_FLOW_REMOTE` overrides the remote.
+- A SessionStart hook (`.mra-flow/hooks/check-drift.py`, on a new session and on `/clear`) checks the code repos' default branches. When one moved past the commit last acknowledged, the session asks the user: check now (`/mra-drift`), later (asked again next time) or ignore (`check-drift.py ack <key>`). `/mra-drift` without a capability acknowledges them at its end. Its state file, `.mra-flow/drift-state.json`, is local and git-ignored.
+- A second SessionStart hook (`.mra-flow/hooks/check-update.py`, same events) asks the mra-flow remote at most once every 4 hours for its newest release tag. While it is newer than `.mra-flow/version`, the session asks the user: update now (`/mra-flow-update`), later, or ignore that release (`check-update.py ignore X.Y.Z`). `/mra-flow-version-check` asks the remote at once. Its state file, `.mra-flow/update-state.json`, is local and git-ignored; `MRA_FLOW_REMOTE` overrides the remote.
+
+### Changing mra-flow itself
+
+`.claude/skills/mra-*` and `.mra-flow/` are a copy of mra-flow installed here (listed in `.mra-flow/manifest`). Never edit them in this repo: a change to the workflow is made in the mra-flow source clone (`MRA_FLOW_SRC`, default `~/mra-flow`) with `/mra-flow-change`, released, then installed with `/mra-flow-update`. A PreToolUse hook (`.mra-flow/hooks/guard-installed.py`) denies file edits to the installed copy and points at the matching source file; the hooks' `*-state.json` files stay writable. Without a source clone, propose an issue on mra-flow instead.
 
 ### How this overrides the beads defaults
 
@@ -68,7 +76,7 @@ The beads context injected by `bd prime` is subordinate to this section (task tr
 
 - **When issues are created:** only in `/mra-roadmap` (initiative and slice epics, never tasks), `/mra-track`, `/mra-build`, `/mra-verify` (and its `/mra-qa-ui` step), `/mra-fix`, `/mra-hotfix` and `/mra-update`. Exploring, grilling and proposing create no issues.
 - **Creating issues:** sequentially, from the skill doing the work; no parallel subagents for issue creation.
-- **Commit authority:** invoking `/mra-build` or `/mra-fix` authorizes commits on the `change/<change-id>` branches inside `.worktrees/`. Invoking `/mra-hotfix` authorizes commits on its `hotfix/<bd-id>` branches. Invoking `/mra-prototype` authorizes commits on its `prototype/<slug>` branch, which is never merged or pushed. Push, merge and PRs happen only in `/mra-archive` and at the end of `/mra-hotfix`, with the user choosing the option per repo (or, when `mra-flow.toml` declares an `[integration] command`, choosing between that command and keep). Commits in this orchestrator repo always need the user's confirmation.
+- **Commit authority:** invoking `/mra-build` or `/mra-fix` authorizes commits on the `change/<change-id>` branches inside `.worktrees/`. Invoking `/mra-hotfix` authorizes commits on its `hotfix/<bd-id>` branches. Invoking `/mra-prototype` authorizes commits on its `prototype/<slug>` branch, which is never merged or pushed. Invoking `/mra-flow-change` authorizes commits on its branch in the mra-flow source clone; releasing it needs the user's answer. Push, merge and PRs happen only in `/mra-archive` and at the end of `/mra-hotfix`, with the user choosing the option per repo (or, when `mra-flow.toml` declares an `[integration] command`, choosing between that command and keep). Commits in this orchestrator repo always need the user's confirmation.
 
 ## Agent skills
 
