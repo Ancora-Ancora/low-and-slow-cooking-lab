@@ -13,11 +13,11 @@ A user who has never chosen display units SHALL see metric units, whatever their
 - **WHEN** a new user with the English interface opens a cook's page
 - **THEN** its temperatures are shown in °C and its weight in kg
 
-### Requirement: Account menu sets the display units
-The account menu SHALL offer a units selector with "Metric (°C, kg)" and "US (°F, lb)", showing the user's current choice. Choosing one SHALL save it on the user and apply it at once to every page.
+### Requirement: Main menu sets the display units
+The main menu SHALL offer a units selector with "Metric (°C, kg)" and "US (°F, lb)", showing the user's current choice. Choosing one SHALL save it on the user and apply it at once to every page.
 
 #### Scenario: Switch to US units
-- **WHEN** a signed-in user chooses "US (°F, lb)" in the account menu
+- **WHEN** a signed-in user chooses "US (°F, lb)" in the main menu
 - **THEN** the cook pages show temperatures in °F and weights in lb
 - **AND** the choice is still in effect after signing in on another device
 
