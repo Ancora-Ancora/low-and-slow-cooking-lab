@@ -28,7 +28,7 @@ When a person has no saved language, the frontend SHALL show Italian if the brow
 - **THEN** the interface is in English
 
 ### Requirement: Language selector switches the interface
-The frontend SHALL offer a language selector on the welcome page and in the account menu, and choosing a language SHALL switch the whole interface to it at once, without reloading the page.
+The frontend SHALL offer a language selector on the welcome page and in the main menu, and choosing a language SHALL switch the whole interface to it at once, without reloading the page.
 
 #### Scenario: Switch language
 - **WHEN** a person showing the interface in Italian chooses English in the selector
@@ -42,7 +42,7 @@ For a signed-in user, the frontend SHALL show the language saved on the user, an
 - **THEN** the interface is in English
 
 #### Scenario: Choice saved
-- **WHEN** a signed-in user chooses Italian in the account menu
+- **WHEN** a signed-in user chooses Italian in the main menu
 - **THEN** Italian is saved on the user
 
 ### Requirement: Welcome page choice is kept at sign-in

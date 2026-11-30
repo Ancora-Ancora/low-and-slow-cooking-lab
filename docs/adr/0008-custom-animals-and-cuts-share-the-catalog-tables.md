@@ -4,7 +4,7 @@ status: accepted
 
 # Custom animals and cuts share the catalog tables, owned by one user
 
-Binds: `be`, `fe`. Amends ADR-0007.
+Binds: `be`, `fe`. Amends ADR-0007. Superseded in part by ADR-0010 (a custom cut gets an area, drawn by the system where the user points).
 
 The catalog stays closed and changes only with a release, but a user can add what it lacks: a custom animal, or a custom cut of an animal. Only that user sees an addition. A custom cut joins one butcher chart (the one it was added from) with the next cut number after those already there and no area on the picture; a custom animal has a single butcher chart with no butchery style and no picture. Cut numbers are never reused, also after a custom cut is deleted, so ADR-0007's contract (butcher chart key plus cut number) holds. Only catalog cut numbers are fixed: when a release adds catalog cuts to a butcher chart, its migration moves that chart's custom cuts past the new catalog numbers, keeping their order (a custom cut has no area, so its number only orders the list), and a custom cut whose name the duplicate rule matches to a new catalog cut is replaced by it, its cooks moving to the catalog cut.
 
