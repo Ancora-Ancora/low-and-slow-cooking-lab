@@ -57,7 +57,7 @@ _Avoid_: Code, position, index
 ### Cooking
 
 **Cook**:
-One way of cooking a cut, owned by one user and identified by its cut, cooking method, cooking temperature, core temperature and cooking time. Cooking it again with the same five adds a cooking session; changing any of them makes another cook of the same cut. A cut's cooks are numbered within that cut.
+One way of cooking a cut, owned by one user and identified by its cut, cooking method, cooking temperature, core temperature and cooking time. Cooking it again with the same five adds a cooking session; changing any of them makes another cook of the same cut. A cook always has at least one cooking session. Its notes describe how it is cooked every time; what was particular about one time belongs to that cooking session. A cut's cooks are numbered within that cut; a cook's number never changes and is never given to another cook of that cut.
 _Avoid_: Recipe, session, log entry, run, variant
 
 **Cooking session**:
@@ -77,5 +77,5 @@ The day of a cook's latest cooking session; editing the cook does not move it.
 _Avoid_: Last modified, updated at, last used
 
 **Rating**:
-The user's score for how a cooking session turned out; a cook's rating is the average of its sessions' ratings.
+The user's score for how a cooking session turned out, which a session may lack; a cook's rating is the average of its rated sessions, and a cook with none is unrated.
 _Avoid_: Vote, score, stars, grade
