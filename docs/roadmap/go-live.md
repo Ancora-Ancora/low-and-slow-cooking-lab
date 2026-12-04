@@ -87,7 +87,7 @@ Slices 8–15 sit well under this scale: the done slices 1–7 took 1–5 h each
 | 14 | add-backups-and-monitoring | nightly encrypted `pg_dump` to external storage (7/4/3), restore tested on a fresh server, uptime monitor on `/api/health` | infra | no | 13 | – | M | 2–5 | medium |  | planned | low-and-slow-cooking-lab-mje.7 |  |  |  |
 | 15 | go-live | domain and DNS, production Zitadel project, first tagged release, first invites, `10q` checked on Android | infra | no | 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22 | – | S | 1–4 | low |  | planned | low-and-slow-cooking-lab-mje.8 |  |  |  |
 | 16 | add-responsive-layout | desktop layout (breakpoints, two columns) on the mobile-first shell; "Browse cuts" in the hamburger menu | fe | no | – | prototype | M | 2–4 | medium | 3–5 | done | low-and-slow-cooking-lab-349.1 | 2026-11-30 14:33 | 2026-11-30 15:53 | 1.3 |
-| 17 | add-cooking-sessions | cut → cook → cooking session: identity by cut, method and three parameters, "Cooked again" with editable parameters, compact numeric fields, cooks migrated to cook + session | be, fe | yes | 16 | prototype | L | 4–7 | medium |  | planned | low-and-slow-cooking-lab-349.2 |  |  |  |
+| 17 | add-cooking-sessions | cut → cook → cooking session: identity by cut, method and three parameters, "Cooked again" with editable parameters, compact numeric fields, cooks migrated to cook + session | be, fe | yes | 16 | prototype `docs/prototypes/cut-cooks-sessions.md` | L | 4–7 | medium | 5–8 | planned | low-and-slow-cooking-lab-349.2 |  |  |  |
 | 18 | add-cut-names | several names per cut, optional country or region, a default name the user can change, search on every name | be, fe | yes | – | prototype | M | 2–4 | medium |  | planned | low-and-slow-cooking-lab-349.3 |  |  |  |
 | 19 | merge-butcher-charts | one butcher chart per animal for all four catalog animals: level 1 and US/IT sectionings, no chart picker, hover tooltip, new look for cuts not highlighted, missing areas, cuts and cooks migrated | be, fe | yes | 16, 18 | prototype | L | 5–9 | low |  | planned | low-and-slow-cooking-lab-349.4 |  |  |  |
 | 20 | add-sub-cuts | levels and sub-cuts: zoom in and out, switching sectioning, strip areas computed in the fe, catalog sub-cuts of beef and pork, cooks at any level | be, fe | yes | 19 | prototype | L | 5–9 | low |  | planned | low-and-slow-cooking-lab-349.5 |  |  |  |
@@ -113,7 +113,7 @@ Effective hours per phase, written by `mra-effort record` at archive.
 ## Total
 
 - Estimate: 81–155 h
-- Forecast: 59.9–95.9 h
+- Forecast: 60.9–96.9 h
 - Progress: 9/22 slices; actual 23.9 h vs. estimated 45–83 h
 - Period: 2026-11-03 23:27 → in progress (UTC)
 
@@ -143,7 +143,7 @@ Effective hours per phase, written by `mra-effort record` at archive.
 - [14] Object storage provider and encryption key custody; the restore test procedure.
 - [15] Domain name; the Zitadel production project, redirect URIs and session cookie settings (`SESSION_COOKIE_SECURE=true`, `PUBLIC_ORIGIN`); `10q` needs a phone with Chrome on Android.
 - [16] Breakpoints and what goes in each desktop column; the touch equivalent of hover tooltips.
-- [17] Prototype A+C (accordion cooks, one "Cook" entry that finds or creates the cook) vs. B (three levels of pages), see `FIXES.md`; how clearly the form says "new session of cook N" vs. "new cook"; whether a session can change the five identity fields after the fact; rating and last cooked now derived from sessions; tolerance of the identity match (is 64 °C vs. 64.5 °C another cook).
+- [17] Which name, notes and favorite a cook keeps when an edit merges it into another (proposed: the migration's merge rules, the target keeps its number); everything else settled by the grill (ADR-0011, `docs/prototypes/cut-cooks-sessions.md`).
 - [18] How cut names relate to today's per-language names and search synonyms (ADR-0007): one list of names per cut with an optional country or region, or names per language plus regional names; which name is the default for catalog cuts in each app language.
 - [19] The correspondence table per animal (which US and IT cuts are the same cut, which become alternative sectionings); which level-1 division each chart draws; which catalog cuts lack an area today and why; the look of cuts not highlighted. Module design: chart structure and area computation (`.mra-flow/docs/agents/module-design.md`), reused by 20 and 21.
 - [19] **Composite cut** (chicken leg = thigh + drumstick) may become a parent cut with sub-cuts; settle it with the chart model.
@@ -165,3 +165,4 @@ Effective hours per phase, written by `mra-effort record` at archive.
 - 2026-11-30 revised: new topic, cooks with sessions, butcher chart rework and desktop layout (`FIXES.md`); added slices 16–22 before go-live (24–44 h), go-live now depends on them; ADR-0010 and glossary terms from the breadth grill
 - 2026-11-30 add-responsive-layout proposed: revised 3–5 h, above the original 2–4 h: the account menu rename reaches the display-units and ui-language specs, and the width-dependent scenarios need a committed browser check (`e2e:responsive-layout`)
 - 2026-11-30 add-responsive-layout done: actual 1.3 h vs. estimate 2–4 h (-68%); fe PR #12 open (merge after green CI)
+- 2026-12-04 add-cooking-sessions: processed roadmap impact (grill 2026-12-04): larger: revised 5–8 h, above the original 4–7 h: the grill added merging cooks on edit (409 / merge contract), editing and deleting sessions on a new session page, the cook page removed (home cards open the cut page, wake lock moved there) and session notes in the home search (ADR-0011, prototype `cut-cooks-sessions`); still L, sized against add-cooks (4.9 h actual), no split, no other slice changes
