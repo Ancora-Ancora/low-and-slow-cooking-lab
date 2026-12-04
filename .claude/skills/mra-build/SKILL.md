@@ -22,7 +22,7 @@ Only create worktrees for repos that have tasks (a `repo:<key>` label on an open
 
 ## Steps
 
-1. Preconditions: the epic for `openspec:<change-id>` exists and has open children. Otherwise stop and suggest `/mra-track <change-id>`.
+1. Preconditions: the epic for `openspec:<change-id>` exists and has open children. Otherwise stop and suggest `/mra-track <change-id>`. An open `-t task` child without `estimated_minutes` (an epic tracked before task estimates) → size the missing ones first, as *Task estimates* of `/mra-track` says, and show them.
 2. **Toolchain preflight.** For each repo with tasks, run the `--version` of every tool its `CLAUDE.md` build/test commands use (e.g. `uv`, `pnpm`, `node`). If a task needs a browser (e2e, page check), check the browser tool the repo's tests use actually launches (look for setup notes with `bd memories <tool>`). If the change touches a repo's `ui_paths` (`.mra-flow/bin/mra-repo ui-paths <key>`), check now what `/mra-qa-ui` will need (its step 4: `node`, Playwright, the interactive browser tool of `bd memories qa-ui`), so verify does not stop on it. Stop and report what is missing, with the install command; do not start with a broken toolchain.
 3. **Worktrees.** Call the Skill tool with `superpowers:using-git-worktrees`, and apply it per repo with the layout above (`git -C <path> worktree add <orchestrator>/.worktrees/<change-id>/<key> -b change/<change-id>`). If a repo has no commits yet (`git -C <path> rev-parse HEAD` fails), stop and ask the user to create an initial commit there first. Reuse existing worktrees.
 4. **Plan.** Call the Skill tool with `superpowers:writing-plans`. Inputs: `proposal.md`, `specs/`, `design.md` (its `## Contract:` sections first), the relevant glossaries and ADRs (`.mra-flow/docs/agents/domain.md`), and `bd children <epic>`. Overrides:
@@ -41,34 +41,55 @@ Only create worktrees for repos that have tasks (a `repo:<key>` label on an open
    - **integration task (end-to-end check):** the implementer writes the check as a script that reruns unattended against live servers, and commits it in the task's repo: in the repo's e2e suite when it has one, else as a standalone script (e.g. `e2e/<change-id>.<ext>`, with the setup it needs written at its top). Never only in a scratchpad or the SDD workspace, which die with the session. The close reason names the command that runs it; `/mra-verify` reruns that command.
    - **progress bar:** see *Progress bar* below; print it at every step listed there.
 6. **Final review, per repo.** Where SDD runs its final whole-branch review, run one per touched worktree (branch `change/<change-id>` against the code repo's default branch), each on the most capable model. File each finding before fixing it, so the fix commit can cite a beads id:
-   - a finding fixed in this change → `bd create "<finding>" -t bug --parent <epic> -l repo:<key> -d "Found in the final review of <change-id>: <evidence>"` (no `--deps discovered-from:<epic>`: `--parent` already links the epic, and bd rejects a second dependency on it); commit message `<bug-id> <change-id>: <summary>`;
+   - a finding fixed in this change → `bd create "<finding>" -t bug --parent <epic> -l repo:<key> --estimate <minutes> -d "Found in the final review of <change-id>: <evidence>"` (no `--deps discovered-from:<epic>`: `--parent` already links the epic, and bd rejects a second dependency on it); commit message `<bug-id> <change-id>: <summary>`;
    - a finding parked as minor → `bd create "<finding>" -t task -l repo:<key>,needs-triage --deps discovered-from:<epic>`, outside the epic, so it does not block archive.
 7. **Save the rulings.** Before SDD deletes its workspace, copy every `Ruling:` line of `<workspace>/progress.md` into the epic: `bd update <epic> --append-notes "SDD rulings: ..."`. The ledger dies with the workspace; the epic keeps the decisions.
 8. **Stop.** After the final reviews, do NOT call `superpowers:finishing-a-development-branch`, even though SDD says to: integration happens in `/mra-archive`, after verify. Leave the worktrees and branches in place.
 9. **Mid-build discoveries:**
-   - a defect outside the current task: `bd create "<bug>" -t bug --parent <epic> -l repo:<key> --deps discovered-from:<current id>`, then continue;
-   - a **spec gap** (the spec or design is wrong, or silent on behaviour a task must decide): stop the task, tell the user, and run the `/mra-update <change-id>` steps (artifacts, then beads reconcile). Then update the stale `plan.md` tasks and resume. Never settle a spec gap in code alone.
-10. When every task issue of the epic is closed, end with the next command: `/mra-verify <change-id>`.
+   - a defect outside the current task: `bd create "<bug>" -t bug --parent <epic> -l repo:<key> --estimate <minutes> --deps discovered-from:<current id>`, then continue;
+   - work that deserves its own slice (*Roadmap impact* in `.mra-flow/docs/agents/roadmap.md`: outside the proposal, or an effort of its own): record it on the epic, do not build it, continue; the same for a final-review finding of that size;
+   - a **spec gap** (the spec or design is wrong, or silent on behaviour a task must decide): stop the task, tell the user, and run the `/mra-update <change-id>` steps (artifacts, then beads reconcile). Then update the stale `plan.md` tasks, print the progress block again (the added or removed tasks change its counts and hours left), and resume. Never settle a spec gap in code alone.
+10. When every task issue of the epic is closed, end with the `Roadmap impact:` lines recorded during the build, if any, with their `/mra-roadmap` prompt, and the next command: `/mra-verify <change-id>`.
 
 ## Progress bar
 
-From plan approval (step 4) until the last task closes, every message the controller writes to the user starts with a three-line progress block, so the user always sees where the build stands and which model is working: the epic's tasks on the first line, the current task on the second, with both bars starting in the same column, and the model line under them.
+From plan approval (step 4) until the last task closes, every message the controller writes to the user starts with a three-line progress block, so the user always sees where the build stands, how many hours are left and which model is working. Never draw it by hand: print the output of
+
+```bash
+.mra-flow/bin/mra-progress <epic> --change <change-id> --session "<controller model>" \
+  [--task <bd-id> --stage "<stage>" --pct <percentage>] [--model "<model> (<role>)"]
+```
+
+in a fenced code block, as it is:
 
 ```
-Tasks done     [███████ 4/10 ░░░░░░░] mra-build <change-id>
-Current Task 5 [███████ 60% ░░░░░░░░] spec review | [<bd-id>] <title>
-Model          Sonnet 5.5 (reviewer) · session Opus 5.5
+Tasks done       [████▓░░ 3/15 ░░░░░░░] ~08h 00m left | mra-build <change-id>
+Current Task 2.4 [███████ 65% █░░░░░░░] ~00h 25m left | spec review | [<bd-id>] <title>
+Model            Sonnet 5.5 (reviewer) · session Opus 5.5
 ```
 
-- **Line 1, tasks:** `Tasks done`, padded with spaces so its bar starts in the same column as line 2's, then the bar, then `mra-build <change-id>`. The bar has 20 cells: `█` cells = `round(20 × closed / total)`, then one `▓` cell for the task in flight (none when idle), the rest `░`; then ` <closed>/<total> ` overwrites the cells starting at `(20 - its length) // 2`. `closed` and `total` count the epic's children (`bd children <epic>`), so the bar survives compaction and grows when step 6 adds bugs to the epic. Read them from beads, never from memory.
-- **Line 2, current task:** `Current Task <N>` (its plan task number), then its own bar with the percentage inside it, then the stage, then `| [<bd-id>] <title>`. Stages: `claimed` → `implementing` → `spec review` → `quality review` → `fixing review` → `closed`. During step 6 it reads `final review <key>` (or the fix being worked on); with nothing in flight, `idle`.
-- **Task bar:** 20 cells, the same length as line 1's bar: `█` cells = `round(20 × percentage / 100)`, the rest `░`, then the percentage padded with one space each side (` 60% `, ` 100% `) overwrites the cells starting at `(20 - its length) // 2`, so the bar keeps its 20-cell width. The controller cannot see inside a running subagent, so the percentage is an estimate from the stage: `claimed` ~5%, `implementing` 10-50%, `spec review` / `quality review` 60-80%, `fixing review` ~85%, `closed` 100%; the stage after the bar already marks it as an estimate, so no `~`. Refine it as reports arrive (e.g. a fix round lowers it back into the review range), and never let it reach 100% before `bd close`. With nothing in flight, the bar is full after a close and empty when idle before the first dispatch.
-- **Line 3, model:** `Model`, padded like line 1 so its text starts in the bars' column, then the friendly name and role of the subagent working on the current stage (`implementer`, `reviewer`, `fix round <n>`, `final review <key>`), then ` · session <model>` for the controller's own model; with no subagent in flight, only `session <model>`. A subagent dispatched without an explicit model shows `(<role>, inherited)`. It changes as soon as the role or model changes (an escalated fix round, the final review on the most capable model, a `/model` switch). This is the build's form of the model line of `.mra-flow/docs/agents/model-display.md`.
-- **When:** after plan approval, before each dispatch, after each implementer or reviewer report, after each `bd close`, and on resume after compaction. Print it as plain text (a fenced code block), not through a todo list: beads stays the source of truth.
+The script reads `bd children <epic> --json` at every call, so counts and hours left always follow beads: bugs filed in step 6, tasks added by `/mra-update` (estimated by it, *Task estimates* of `/mra-track`) and tasks it removed (metadata `dropped`, left out). What it prints:
+
+- **Line 1:** closed/total children of the epic, one `▓` cell for the task in flight, then the hours left of every child not closed and `| mra-build <change-id>`.
+- **Line 2:** `Current Task <X.Y>` (the issue's `task` metadata; `Current Bug` for a bug), its bar with the percentage, its hours left, the stage and `| [<bd-id>] <title>`; without `--task`, the idle line.
+- **Hours left:** `~<HH>h <MM>m left`, two digits each, rounded to 5 minutes, never decimal hours: from `estimated_minutes`, the task in flight counted for `estimate × (1 − percentage / 100)`, a child without an estimate counted as the mean of the others, never below `~00h 00m`; `~--h --m` when there is nothing to sum.
+- **Line 3:** `Model`, then the subagent's model and role (`implementer`, `reviewer`, `fix round <n>`, `final review <key>`; `(<role>, inherited)` when dispatched without an explicit model) and ` · session <model>`; only `session <model>` with no subagent in flight. This is the build's form of the model line of `.mra-flow/docs/agents/model-display.md`.
+
+What the controller passes:
+
+- **Stage:** `claimed` → `implementing` → `spec review` → `quality review` → `fixing review` → `closed`; during step 6 `final review <key>` (or the fix being worked on); `paused: spec gap` while `/mra-update` runs; nothing in flight → no `--task` (idle), or the task just closed with `--stage closed --pct 100`.
+- **Percentage:** the controller cannot see inside a running subagent, so it is an estimate from the stage: `claimed` ~5%, `implementing` 10-50%, `spec review` / `quality review` 60-80%, `fixing review` ~85%, `closed` 100%. Refine it as reports arrive (a fix round lowers it back into the review range); the script caps it at 99% until `bd close`.
+- **When:** after plan approval, before each dispatch, after each implementer or reviewer report, after each `bd close`, after every `/mra-update` that changed the epic's children, and on resume after compaction. Not through a todo list: beads stays the source of truth.
+- **Every visible message, no exceptions:** the steps above are when the block changes, not the only times it is printed. Any text the user sees between plan approval and the last `bd close` opens with the block, including:
+  - a one-line wait notice ("waiting for the implementer", "the reviewer is still running");
+  - an answer to a side question the user asks while a subagent runs (the answer follows the block; the build does not pause);
+  - the end-of-turn text, when the turn ends while a subagent runs in the background or the controller waits for the user.
+  When nothing changed since the last print, run the script again with the same arguments: never reuse an older block, never skip it because the message is short.
 
 ## Rules
 
 - Show the model at work: `Model: <model> (<role>)` at the phase start, with every subagent dispatch and whenever it changes; see `.mra-flow/docs/agents/model-display.md`.
+- **Roadmap impact.** Work found here that deserves its own slice, a change grown past its range, a new dependency or a slice made unnecessary: record it on the epic and recommend `/mra-roadmap` with its ready prompt in the close summary, as *Roadmap impact* in `.mra-flow/docs/agents/roadmap.md` says. Never build that work here, never create its epic, never block the phase.
 - Beads is the source of truth for task status; session todo lists are scratch only.
 - Do not tick `tasks.md`, and do not run `/opsx:apply`.
 - Do not merge, push, or open PRs here, and do not run `finishing-a-development-branch`; that is `/mra-archive`.
